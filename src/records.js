@@ -190,7 +190,7 @@ export async function writeRecord(vault, { dir, record, path: existingPath, uniq
       if (!(key in header)) header[key] = value
     }
   }
-  const body = typeof record.body === 'string' ? record.body : previous?.body ?? ''
+  const body = record.body === undefined ? previous?.body ?? '' : String(record.body ?? '')
   const content = stringifyDocument(header, body)
   await vault.writeText(targetPath, content)
   return normalizeRecord(targetPath, parseDocument(content), type)

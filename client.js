@@ -139,9 +139,10 @@ window.__ModuleLoader__.load({
         projectDesc: '项目说明',
         empty: '暂无记录',
         emptyHint: '新增一条记录，或先切换/创建项目。',
-        noMatch: '没有匹配的记录',
+        noMatch: '没有匹配的记录（可放宽筛选、勾选「包含已归档/过期」或清空筛选）',
         confirmDelete: '删除会把文件移入 .trash 目录。确认继续？',
         confirmExpire: '标记过期后该记录不再出现在默认列表和召回里。确认继续？',
+        bodyNotLoaded: '正文尚未读取完成，已阻止保存以免覆盖原内容。请刷新后重试。',
         bodyPreview: '正文预览',
         characters: '字符数',
         pathField: '路径',
@@ -162,6 +163,12 @@ window.__ModuleLoader__.load({
         storageDir: '存储目录名',
         vaultRoot: 'Obsidian 库根目录',
         pickDir: '选择目录',
+        browseFolders: '浏览文件夹',
+        browseEmpty: '没有可浏览的文件夹',
+        useFolder: '使用此目录',
+        browseFolders: '浏览文件夹',
+        browseEmpty: '没有可浏览的文件夹',
+        useFolder: '使用此目录',
         saveConfig: '保存路径配置',
         initDir: '初始化目录结构',
         loadFailed: '加载失败',
@@ -184,7 +191,7 @@ window.__ModuleLoader__.load({
         settingsSaved: '设置已保存',
         configSaved: '路径配置已保存，插件会重启以重建状态',
         imported: '导入完成',
-        includeArchived: '包含已归档',
+        includeArchived: '包含已归档/过期',
         injectedText: '将注入的完整文本（只读）',
         damaged: '损坏',
         readOnly: '只读',
@@ -424,9 +431,10 @@ window.__ModuleLoader__.load({
         projectDesc: 'Project description',
         empty: 'No records yet',
         emptyHint: 'Add one, or create/switch a project first.',
-        noMatch: 'No matching records',
+        noMatch: 'No matching records (try relaxing the filters, enabling "Include archived/expired", or clearing filters)',
         confirmDelete: 'Deleting moves the file into .trash. Continue?',
         confirmExpire: 'An expired record leaves the default lists and recall. Continue?',
+        bodyNotLoaded: 'The stored body has not been read back yet, so saving is blocked to avoid overwriting it. Refresh and retry.',
         bodyPreview: 'Body preview',
         characters: 'Characters',
         pathField: 'Path',
@@ -447,6 +455,9 @@ window.__ModuleLoader__.load({
         storageDir: 'Storage directory',
         vaultRoot: 'Obsidian vault root',
         pickDir: 'Choose directory',
+        browseFolders: 'Browse folders',
+        browseEmpty: 'No folders to browse',
+        useFolder: 'Use this folder',
         saveConfig: 'Save paths',
         initDir: 'Initialize layout',
         loadFailed: 'Failed to load',
@@ -469,7 +480,7 @@ window.__ModuleLoader__.load({
         settingsSaved: 'Settings saved',
         configSaved: 'Path configuration saved; the plugin restarts to rebuild its state',
         imported: 'Import finished',
-        includeArchived: 'Include archived',
+        includeArchived: 'Include archived/expired',
         injectedText: 'Full text that will be injected (read only)',
         damaged: 'damaged',
         readOnly: 'read only',
@@ -758,7 +769,7 @@ window.__ModuleLoader__.load({
 .om-sub{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:2px;word-break:break-all}
 .om-header-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
 .om-tabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap}
-.om-tab{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;border-bottom:2px solid transparent}
+.om-tab{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);padding:8px 12px;border-radius:var(--dsw-radius-sm) var(--dsw-radius-sm) 0 0;cursor:pointer;font-size:13px;border-bottom:2px solid transparent}
 .om-tab:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .om-tab[data-active="true"]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}
 .om-body{flex:1;min-height:0;overflow:auto;padding:16px 20px 28px}
@@ -766,18 +777,18 @@ window.__ModuleLoader__.load({
 .om-col-list{flex:0 0 34%;min-width:240px;display:flex;flex-direction:column;gap:8px}
 .om-col-detail{flex:1;min-width:0}
 .om-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.om-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.4}
+.om-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);padding:6px 12px;border-radius:var(--dsw-radius-sm);cursor:pointer;font-size:13px;line-height:1.4}
 .om-btn:hover:not(:disabled){border-color:var(--dsw-alias-border-l2)}
 .om-btn:disabled{opacity:.5;cursor:not-allowed}
-.om-btn[data-kind="primary"]{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base);font-weight:600}
+.om-btn[data-kind="primary"]{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-inverted);font-weight:600}
 .om-btn[data-kind="danger"]{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}
 .om-btn[data-kind="ghost"]{background:transparent;border-color:transparent;color:var(--dsw-alias-label-secondary)}
 .om-btn[data-kind="ghost"]:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.om-card{background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.om-card{background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);padding:12px 14px;margin-bottom:10px}
 .om-card[data-active="true"]{border-color:var(--dsw-alias-brand-primary)}
 .om-row{display:flex;align-items:center;gap:8px}
 .om-row-between{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.om-item{display:block;width:100%;text-align:left;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
+.om-item{display:block;width:100%;text-align:left;background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
 .om-item:hover{border-color:var(--dsw-alias-border-l2)}
 .om-item[data-active="true"]{border-color:var(--dsw-alias-brand-primary)}
 .om-item-title{font-weight:600;font-size:13px;line-height:1.4;display:block}
@@ -786,36 +797,35 @@ window.__ModuleLoader__.load({
 .om-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-base)}
 .om-badge[data-tone="brand"]{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}
 .om-badge[data-tone="ok"]{color:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}
-.om-badge[data-tone="warn"]{color:var(--dsw-alias-state-warn-primary);border-color:var(--dsw-alias-state-warn-primary)}
+.om-badge[data-tone="warn"]{color:var(--dsw-alias-state-warn-label);border-color:var(--dsw-alias-state-warn-label)}
 .om-badge[data-tone="error"]{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}
 .om-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .om-label{font-size:12px;color:var(--dsw-alias-label-secondary);font-weight:500}
-.om-input,.om-textarea,.om-select{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+.om-input,.om-textarea,.om-select{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);padding:7px 10px;font:inherit;font-size:13px}
 .om-input:focus,.om-textarea:focus,.om-select:focus{outline:none;border-color:var(--dsw-alias-brand-primary)}
-.om-textarea{resize:vertical;min-height:140px;line-height:1.6;font-family:var(--dsh-font-family-code,var(--dsh-font-family-mono,ui-monospace))}
-.om-textarea[data-short="true"]{min-height:64px;font-family:inherit}
+.om-textarea{resize:vertical;min-height:140px;line-height:1.6;font-family:var(--dsh-font-family-code,var(--ds-font-family-code,inherit))}.om-textarea[data-short="true"]{min-height:64px;font-family:inherit}
 .om-switch{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;cursor:pointer;background:transparent;border:0;color:inherit;text-align:left;width:100%}
 .om-switch input{width:16px;height:16px;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
 .om-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.om-empty{padding:28px 16px;text-align:center;color:var(--dsw-alias-label-secondary);border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;font-size:13px;line-height:1.7}
-.om-error{padding:10px 12px;border-radius:8px;border:1px solid var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary);font-size:13px;margin-bottom:12px;white-space:pre-wrap}
-.om-note{padding:10px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6;margin-bottom:12px;background:var(--dsw-alias-bg-layer-2)}
+.om-empty{padding:28px 16px;text-align:center;color:var(--dsw-alias-label-secondary);border:1px dashed var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);font-size:13px;line-height:1.7}
+.om-error{padding:10px 12px;border-radius:var(--dsw-radius-sm);border:1px solid var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary);font-size:13px;margin-bottom:12px;white-space:pre-wrap}
+.om-note{padding:10px 12px;border-radius:var(--dsw-radius-sm);border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6;margin-bottom:12px;background:var(--dsw-alias-bg-layer-2)}
 .om-snippet{margin:0;font-size:12px;line-height:1.7;color:var(--dsw-alias-label-primary);white-space:pre-wrap;word-break:break-word}
-.om-snippet mark{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
-.om-detail-snippet{font-size:13px;line-height:1.8;max-height:360px;overflow:auto;padding:10px 12px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px}
+.om-snippet mark{background:color-mix(in srgb,var(--dsw-alias-state-warn-label) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.om-detail-snippet{font-size:13px;line-height:1.8;max-height:360px;overflow:auto;padding:10px 12px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm)}
 .om-section-title{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--dsw-alias-label-secondary);margin:16px 0 8px}
-.om-log{font-family:var(--dsh-font-family-code,var(--dsh-font-family-mono,ui-monospace));font-size:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
-.om-modal-mask{position:fixed;inset:0;background:color-mix(in srgb,var(--dsw-alias-label-primary) 38%,transparent);display:flex;align-items:center;justify-content:center;z-index:60;padding:24px}
-.om-modal{background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:18px 20px;max-width:640px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 12px 40px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent)}
+.om-log{font-family:var(--dsh-font-family-code,var(--ds-font-family-code,inherit));font-size:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.om-modal-mask{position:fixed;inset:0;background:var(--dsw-alias-bg-mask-3);display:flex;align-items:center;justify-content:center;z-index:60;padding:24px}
+.om-modal{background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);padding:18px 20px;max-width:640px;width:100%;max-height:80vh;overflow:auto;box-shadow:var(--dsw-elevation-panel)}
 .om-modal:focus{outline:none}
 .om-modal-title{font-size:15px;font-weight:600;margin-bottom:10px}
 .om-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.om-toast{position:sticky;bottom:0;margin:8px 20px 12px;padding:8px 12px;border-radius:8px;font-size:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.om-toast{position:sticky;bottom:0;margin:8px 20px 12px;padding:8px 12px;border-radius:var(--dsw-radius-sm);font-size:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .om-toast[data-tone="error"]{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}
 .om-toast[data-tone="ok"]{border-color:var(--dsw-alias-state-success-primary);color:var(--dsw-alias-state-success-primary)}
 .om-kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .om-kv b{color:var(--dsw-alias-label-primary);font-weight:500}
-.om-mono{font-family:var(--dsh-font-family-code,var(--dsh-font-family-mono,ui-monospace));font-size:11px;word-break:break-all}
+.om-mono{font-family:var(--dsh-font-family-code,var(--ds-font-family-code,inherit));font-size:11px;word-break:break-all}
 `
 
     /* ------------------------------------------------------------------ */
@@ -1209,6 +1219,7 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = useState(false)
       const [error, setError] = useState('')
       const [loadingBody, setLoadingBody] = useState(Boolean(record?.path && record.body === undefined))
+      const [bodyLoaded, setBodyLoaded] = useState(Boolean(record?.path && record.body !== undefined))
       const update = (key) => (value) => setForm((previous) => ({ ...previous, [key]: value }))
 
       // List rows omit the body; always load the stored file before editing so a
@@ -1226,6 +1237,7 @@ window.__ModuleLoader__.load({
               summary: previous.summary || result.record.summary || '',
             }))
             setStatus(result.record.status || 'active')
+            setBodyLoaded(true)
             setLoadingBody(false)
           })
           .catch((loadError) => {
@@ -1259,6 +1271,12 @@ window.__ModuleLoader__.load({
         setBusy(true)
         setError('')
         try {
+          // Never save before the stored body was read back: an empty body must
+          // not silently replace a real one.
+          if (form.path && !bodyLoaded) {
+            setError(t.bodyNotLoaded)
+            return
+          }
           const payload = buildPayload()
           const preview = await api.call('saveRecord', { library, record: payload, confirm: false })
           if (!preview.needsConfirmation) {
@@ -1949,6 +1967,14 @@ window.__ModuleLoader__.load({
             ),
           ),
           selection.length === 0 ? h('span', { className: 'om-label' }, t.selectAll) : null,
+          h(
+            Button,
+            {
+              kind: 'ghost',
+              onClick: () => setSelection(['profile', 'knowledge', 'memory']),
+            },
+            t.selectAll,
+          ),
         ),
         h(
           'div',
@@ -2266,18 +2292,53 @@ window.__ModuleLoader__.load({
       }, [status])
 
       const pickDirectory = async () => {
+        setError('')
+        setMessage('')
         try {
-          const uiWorkspace = ctx.get('uiWorkspace')
-          if (!uiWorkspace || typeof uiWorkspace.pickDirectory !== 'function') {
-            setError(t.pickUnavailable)
+          const result = await api.call('pickVaultDirectory')
+          if (result?.canceled) return
+          if (result?.browsable) {
+            setBrowseEntries(result.entries ?? [])
+            setBrowseOpen(true)
             return
           }
-          const picked = await uiWorkspace.pickDirectory()
-          if (picked) setForm((previous) => ({ ...previous, vaultRoot: picked }))
+          if (result?.path) setForm((previous) => ({ ...previous, vaultRoot: result.path }))
         } catch (pickError) {
           setError(pickError.message)
         }
       }
+
+      const [browseOpen, setBrowseOpen] = useState(false)
+      const [browseEntries, setBrowseEntries] = useState([])
+
+      const browseBlock = browseOpen
+        ? h(
+            'div',
+            { className: 'om-card', style: { marginTop: 10 } },
+            h('div', { className: 'om-section-title', style: { marginTop: 0 } }, t.browseFolders),
+            browseEntries.length === 0
+              ? h('div', { className: 'om-note' }, t.browseEmpty)
+              : h(
+                  'div',
+                  { className: 'om-list-plain' },
+                  browseEntries
+                    .filter((entry) => !entry.hidden)
+                    .map((entry) =>
+                      h(
+                        'div',
+                        { key: entry.path, className: 'om-row', style: { padding: '4px 0' } },
+                        h('span', { className: 'om-mono' }, entry.name),
+                        h(
+                          Button,
+                          { kind: 'ghost', onClick: () => setForm((previous) => ({ ...previous, vaultRoot: entry.path })) },
+                          t.useFolder,
+                        ),
+                      ),
+                    ),
+                ),
+            h(Button, { kind: 'ghost', onClick: () => setBrowseOpen(false) }, t.close),
+          )
+        : null
 
       const saveConfig = async () => {
         setBusy(true)
@@ -2361,6 +2422,7 @@ window.__ModuleLoader__.load({
             }),
           ),
           h(Note, null, t.storageNote),
+          browseBlock,
         ),
         h(
           'div',
@@ -3344,6 +3406,7 @@ window.__ModuleLoader__.load({
           'div',
           null,
           h(Empty, { title: t[copy[0]], hint: t[copy[1]] }),
+          status?.settingsError ? h(ErrorNote, null, status.settingsError) : null,
           h(SettingsTab, { status: status || {}, onChanged }),
         )
       } else if (tab === 'profile') {

@@ -89,14 +89,15 @@ function normalizeLibrary(library) {
 }
 
 function previewOf(record) {
+  const body = typeof record.body === 'string' ? record.body : ''
   return {
     title: asText(record.title),
     type: asText(record.type),
     tags: asList(record.tags),
     keywords: asList(record.keywords),
-    summary: asText(record.summary) || oneLine(record.body, 160),
-    bodyPreview: oneLine(record.body, 160),
-    characters: String(record.body ?? '').length,
+    summary: asText(record.summary) || oneLine(body, 160),
+    bodyPreview: oneLine(body, 400),
+    characters: String(body).length,
     path: asText(record.path),
   }
 }
@@ -1268,6 +1269,52 @@ export function createService({ ctx, config }) {
       }
     },
 
+    /**
+     * Opens the host's directory picker and returns the picked absolute path.
+     * Uses the host `directoryPicker` service (native OS chooser or the in-app
+     * browser) so the panel never depends on an undocumented client method.
+     */
+    async pickVaultDirectory() {
+      let picker = null
+      try {
+        picker = ctx.get('directoryPicker')
+      } catch {
+        picker = null
+      }
+      if (!picker || typeof picker.capability !== 'function') {
+        throw new VaultError('PICKER_UNAVAILABLE', '当前环境没有可用的目录选择器，请手动填写 vault 根目录的绝对路径。')
+      }
+      const capability = picker.capability()
+      if (capability?.kind === 'native' && typeof capability.pick === 'function') {
+        const controller = new AbortController()
+        try {
+          const picked = await capability.pick(controller.signal)
+          if (typeof picked === 'string' && picked !== '') return { path: picked }
+          return { path: '', canceled: true }
+        } catch (error) {
+          if (error && error.name === 'AbortError') return { path: '', canceled: true }
+          throw new VaultError('PICKER_FAILED', `目录选择失败：${error?.message ?? error}`)
+        }
+      }
+      if (capability?.kind === 'browse' && typeof capability.list === 'function') {
+        // The browse backend cannot show an OS dialog from the Host; the panel
+        // offers the in-app listing instead.
+        const listing = await capability.list()
+        return {
+          path: '',
+          canceled: false,
+          browsable: true,
+          home: listing?.home ?? '',
+          entries: (listing?.entries ?? []).slice(0, 200).map((entry) => ({
+            name: entry.name,
+            path: entry.path,
+            hidden: Boolean(entry.hidden),
+          })),
+        }
+      }
+      throw new VaultError('PICKER_UNAVAILABLE', '当前环境没有可用的目录选择器，请手动填写 vault 根目录的绝对路径。')
+    },
+
     async listProjects() {
       await vault.ensureLayout()
       const { settings } = await settingsNow()
@@ -1386,7 +1433,23 @@ export function createService({ ctx, config }) {
     async saveRecord(params) {
       const library = normalizeLibrary(params?.library)
       const { settings } = await settingsNow()
-      const record = params?.record ?? {}
+      const record = { ...(params?.record ?? {}) }
+      // Round-trip the stored frontmatter so an edit never drops status,
+      // project, expires, facet, or the counters the plugin owns.
+      const existingPath = asText(record.path)
+      if (existingPath !== '') {
+        try {
+          const previous = await readRecord(vault, existingPath, record.type ?? '')
+          record.status = previous.status
+          record.project = previous.project
+          record.facet = previous.facet
+          record.expires = previous.frontmatter.expires
+          record.source = previous.frontmatter.source
+          if (record.body === undefined) record.body = previous.body ?? ''
+        } catch {
+          // A damaged file still goes through the normal write path.
+        }
+      }
       if (settings.writeConfirm && params?.confirm !== true) {
         const lang = uiLanguage(settings)
         return {

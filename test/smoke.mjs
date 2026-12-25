@@ -280,6 +280,18 @@ async function checkBehaviour() {
     })
     check('preview carries a body preview', previewCheck.preview.bodyPreview === 'hello world', previewCheck.preview)
     check('preview is not written', previewCheck.needsConfirmation === true)
+
+    /* A body-less edit must never blank a stored body */
+    const keepPath = withArchived.records[0].path
+    const beforeBody = (await service.call('readRecord', { path: keepPath })).record.body
+    await service.call('saveRecord', {
+      library: 'knowledge',
+      confirm: true,
+      record: { path: keepPath, title: '只改标题', tags: [], keywords: [], summary: '只改标题' },
+    })
+    const afterBody = (await service.call('readRecord', { path: keepPath })).record.body
+    equal('body-less edit keeps the stored body', afterBody, beforeBody)
+    equal('body-less edit still updates the title', (await service.call('readRecord', { path: keepPath })).record.title, '只改标题')
   } finally {
     await cleanup()
   }

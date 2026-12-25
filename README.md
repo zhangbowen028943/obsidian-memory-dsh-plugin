@@ -446,13 +446,16 @@ final   = vector 可用时 lexical × (1 − embeddingWeight) + vector × embedd
 
 ## 8. 安全与权限
 
-- **越界拒绝**：`vault.resolveInside()` 拒绝绝对路径、盘符、`..`、NUL；`assertRealInside()` 再对最深已存在祖先做 `realpath` 比对，防止符号链接/联接点逃逸。所有读写删移都经过这一层。
-- **路由鉴权**：面板路由先用 `ctx.connection.requestRejection()` 走 Harness 的 Host/Origin 与浏览器 Cookie 校验，未通过直接 401/403；只在没有 Connection 服务时才退化到自带的 loopback + `Origin`/`Sec-Fetch-Site` 检查。
+- **越界拒绝**：`vault.resolveInside()` 拒绝绝对路径、盘符、`..`、NUL；`assertRealInside()` 再对最深已存在祖先做 `realpath` 比对，防止符号链接/联接点逃逸。所有读写删移都经过这一层。- **路由鉴权**：面板路由先用 `ctx.connection.requestRejection()` 走 Harness 的 Host/Origin 与浏览器 Cookie 校验，未通过直接 401/403；只在没有 Connection 服务时才退化到自带的 loopback + `Origin`/`Sec-Fetch-Site` 检查。
 - **只接受 POST + JSON**，请求体上限 8 MiB。
 - **删除不销毁**：记录与项目移动到 `<storage>/.trash/`。
 - **画像与工具写入**：工具没有写画像的 action；面板手动写入画像仍需二次确认。自动进化的偏好提取、跨工作区画像总结由设置控制，生成的画像（`source: auto-evolved` / `profile-synthesis`）可在面板审阅、归档或删除。
 - **画像总结的数据外发**：开启跨工作区画像总结后，所有工作区的记忆标题/摘要/正文片段（含「用户原话」）、知识背景与已有画像会发送给所选模型 provider 以生成/更新画像；无需或不想外发时可在「自动进化」页关闭 `profileSynthesis`。
 - **自动记忆的用户原话**：自动记忆会从会话日志重建当前回合（`session.snapshotEvents()`），因此插件在回合中被重载也不会丢失用户消息；完整内容仍按字符预算截断。
+- **读取与编辑安全**（1.7.1）：`saveRecord` 会回读已存记录，`status`/`project`/`facet`/`expires`/`source` 与正文按原值保留——只改标题或标签不会把归档记录改回生效、不会丢掉项目归属、也不会把正文清空；正文未回读完成时前端拒绝保存并给出提示。确认预览会展示正文片段与字符数。
+- **宿主设计令牌**：面板只用宿主发布的 `--dsw-alias-*` / `--dsw-radius-*` / `--dsw-elevation-*` 令牌（卡片 `--dsw-alias-card-fill`、主按钮 `--dsw-alias-label-primary-inverted`、警示徽标 `--dsw-alias-state-warn-label`、遮罩 `--dsw-alias-bg-mask-3`、对话框阴影 `--dsw-elevation-panel`），不写死颜色；代码字体用 `--dsh-font-family-code`。
+- **目录选择走宿主能力**：「选择目录」调用宿主的 `directoryPicker` 服务（原生系统选择器或应用内浏览），不再依赖未公开的客户端方法；没有可用选择器时给出可操作提示，仍可手动填写绝对路径。
+- **降级状态可分辨**：未配置 / vault 不存在 / 存储目录未初始化 / 访问失败分别给出不同文案，并显示 `settingsError` 原文。
 - **智能进化的数据外发**：开启智能进化时，本轮的用户消息、助手回复与工具名（以及「立即扫描」时的近期记忆标题/摘要）会发送给所选模型 provider 以生成提炼结果；不需要时请关闭该开关。
 - **向量检索的数据外发**：开启向量检索后，查询文本与记录文本（标题/摘要/标签/关键词/正文片段）会发送到配置的嵌入端点；`embeddingApiKey` 明文保存在 `settings.json`，也可留空改用环境变量 `DSH_OBSIDIAN_MEMORY_EMBEDDING_API_KEY`。嵌入缓存是本地文件，可能包含记录的向量表示。
 - **嵌入缓存隔离**：`.cache/embeddings.json` 不参与校验、导出备份与面板刷新；缓存写入是静默的，watcher 会忽略 `.cache/` 事件。清理缓存文件即可强制重建。
@@ -480,6 +483,7 @@ node test\smoke.mjs
 ### 已验证
 
 - Host 端到端冒烟测试 `test/smoke.mjs`：全部断言通过（含自动记忆/进化、智能进化的模拟模型调用与失败回退、筛选检索与详细正文片段、标签管理、全库备份恢复、统计、revision、冷启动时序、同名记录防覆盖、跨项目标签操作、数据/日志语言切换、向量检索模拟端点与回退、跨工作区画像总结、回合中重载捕获恢复、本地化）。
+- 1.7.1 审查修复已验证：只改标题/标签时正文与 `status`/`project`/`facet`/`expires` 保持原值（`body-less edit keeps the stored body`）；界面改用宿主设计令牌（卡片 `--dsw-alias-card-fill`、主按钮 `--dsw-alias-label-primary-inverted`、遮罩 `--dsw-alias-bg-mask-3`、阴影 `--dsw-elevation-panel`、代码字体 `--dsh-font-family-code`）；「选择目录」改走宿主 `directoryPicker`；降级状态显示 `settingsError`。面板视觉仍需你在真实界面上确认。
 - 详细检索结果（1.7.0）：面板与工具都返回摘要 + 命中正文窗口（`detail`），默认 1200 字，可在配置页/检索面板调整；测试覆盖详细片段生成与 `detailLength` 字数预算。真实面板视觉效果待你打开确认。
 - 跨工作区画像总结：测试验证了两工作区证据、用户原话提取、自动画像更新、手动画像不覆盖、归档不回填、来源统计、进化页展示、自动触发间隔/开关/最少记录、强制手动执行、英文提示词、系统提示「先读用户画像」注入。**真实运行中已在当前 vault 触发自动总结并生成 7 条用户导向画像**（17:07，1 个工作区 / 26 条记录）；早期因用户原话缺失而生成的助手导向条目已移入 `.trash` 并重新生成。
 - 捕获跨重载恢复：真实会话中本插件的用户消息在插件回合中重载后会丢失；现 `turn/end` 优先从 `session.snapshotEvents()` 重建当前回合，测试覆盖重载后仍带用户原话/助手文本/工具，旧的内存缓冲路径保留。
