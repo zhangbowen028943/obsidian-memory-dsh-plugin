@@ -1,0 +1,6 @@
+- insert:
+    - id: obsidian-memory
+      name: '@local/obsidian-memory'
+      config:
+        vaultRoot: ''
+        storageDir: 'dsh-memory'

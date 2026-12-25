@@ -1,0 +1,17 @@
+# Ignore local editor/system files
+.DS_Store
+Thumbs.db
+*.tmp
+*.tmp-*
+*.bak
+*.bak-*
+*.log
+.idea/
+.vscode/
+
+# Never include real Obsidian vault data or credentials
+.env
+.env.*
+*.pem
+*.key
+credentials.json

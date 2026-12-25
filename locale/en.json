@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Obsidian memory libraries",
+    "description": "Offline three-library memory over an Obsidian vault: a global user profile, per-project knowledge, and per-project process memory, each stored as its own Markdown file with frontmatter. Automatically records finished conversation turns, merges similar memories, extracts explicit preferences into the profile, and proposes recurring memories as knowledge candidates you accept or dismiss. Optional smart evolution lets the current model refine each capture and reflect over recent memories, falling back to the offline extractive path. Automatic recall injects relevant project knowledge/memory into the system prompt on every turn. A model-driven profile synthesis reads user messages across every workspace, updates the global profile, and the profile is injected first whenever you enter any project or new session. Generated data, operation logs, prompts, recall text, and the index page follow the active interface language (Chinese/English). Optional vector retrieval blends OpenAI-compatible embeddings with lexical ranking. Adds filtered and cross-project search, bulk tag management, whole-library backup/restore, external-edit watching, an Obsidian index page, and a statistics dashboard.",
+    "detail": "docs/DETAIL.md"
+  }
+}
