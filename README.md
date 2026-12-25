@@ -1,11 +1,29 @@
 # Obsidian 记忆库 — DeepSeek Harness 插件
 
-三库本地离线长期记忆，数据源是你自己的 Obsidian 库。插件只做读取、调度、展示、写入；没有云端、没有嵌入模型、没有隐藏索引。
+三库本地离线长期记忆，数据源是你自己的 Obsidian 库。插件只做读取、调度、展示、写入；没有云端、没有隐藏索引。
 
 - 插件包名：`@local/obsidian-memory`
 - Loader 行 id：`obsidian-memory`
 - 面板位置：左侧栏图标（`sidebar.panellist`）→ 中央面板（`main` 槽的 `obsidian-memory` 键）
 - 模型入口：`obsidian_memory` 工具 + 系统提示中的轻量画像段落
+- 开源仓库：https://github.com/zhangbowen028943/obsidian-memory-dsh-plugin （MIT 许可）
+
+### 安装
+
+1. 克隆或下载本仓库，把目录放进你的 DSH profile 里 `node_modules/@local/obsidian-memory`（或用 `pnpm add link:<本目录>` 链接）。
+2. 在 profile 的 `cordis.patch.yml` 中插入本插件的 patch 行：
+
+   ```yaml
+   - id: obsidian-memory
+     name: '@local/obsidian-memory'
+     config:
+       vaultRoot: 'D:\path\to\your\ObsidianVault'
+       storageDir: 'dsh-memory'
+   ```
+
+3. 重启 DSH（或在插件管理器里启用），左侧栏会出现 Obsidian 图标；打开面板后可在「配置」页改 vault 路径并初始化目录结构。
+
+> 全部数据只保存在你自己的 Obsidian 库 `<storageDir>/` 内；插件不会把任何内容上传到云端。可选能力（智能进化、向量检索）在你显式开启并填写端点后才会外发文本，详见第 8 节。
 
 ---
 
@@ -487,7 +505,7 @@ node test\smoke.mjs
 - 详细检索结果（1.7.0）：面板与工具都返回摘要 + 命中正文窗口（`detail`），默认 1200 字，可在配置页/检索面板调整；测试覆盖详细片段生成与 `detailLength` 字数预算。真实面板视觉效果待你打开确认。
 - 跨工作区画像总结：测试验证了两工作区证据、用户原话提取、自动画像更新、手动画像不覆盖、归档不回填、来源统计、进化页展示、自动触发间隔/开关/最少记录、强制手动执行、英文提示词、系统提示「先读用户画像」注入。**真实运行中已在当前 vault 触发自动总结并生成 7 条用户导向画像**（17:07，1 个工作区 / 26 条记录）；早期因用户原话缺失而生成的助手导向条目已移入 `.trash` 并重新生成。
 - 捕获跨重载恢复：真实会话中本插件的用户消息在插件回合中重载后会丢失；现 `turn/end` 优先从 `session.snapshotEvents()` 重建当前回合，测试覆盖重载后仍带用户原话/助手文本/工具，旧的内存缓冲路径保留。
-- 定时器崩溃修复（1.6.x）：画像总结定时器（8 秒启动 kick、每 2 分钟检查）和 `agent/created` 回调统一走不会抛错的 `kickProfileSynthesis()`，并增加了「profile synthesis timer never throws out of the Host」回归测试；真实 Host 曾在 16:31 触发一次模型返回非法 JSON，已安全记录失败并继续运行，第二次成功。崩溃恢复时 profile patch 被安全模式重置，已从 `cordis.patch.yml.bak-1797349826857` 恢复（含 Obsidian 路径与其他插件配置）；当前配置已恢复为 `F:\ObsidianVault` / `dsh-memory`。
+- 定时器崩溃修复（1.6.x）：画像总结定时器（8 秒启动 kick、每 2 分钟检查）和 `agent/created` 回调统一走不会抛错的 `kickProfileSynthesis()`，并增加了「profile synthesis timer never throws out of the Host」回归测试；真实 Host 曾在 16:31 触发一次模型返回非法 JSON，已安全记录失败并继续运行，第二次成功。崩溃恢复时 profile patch 被安全模式重置，已从 profile 目录里的 `cordis.patch.yml.bak-*` 备份恢复（含 Obsidian 路径与其他插件配置）；恢复后需重新确认 vault 根目录与存储目录。
 - 数据与日志语言：测试验证了英文界面下的项目默认文案、自动记忆小节、英文偏好句提取、画像正文与提示、操作日志标题/action/detail、首页索引、召回文本、智能英文提示词与英文候选正文；切回中文后新内容与索引恢复中文。真实面板在宿主切换语言后的联动尚未实测。
 - 向量检索使用模拟的 OpenAI 兼容 `/embeddings` 端点验证：base URL 拼装、Bearer 鉴权、模型字段、记录/查询批量嵌入、`.cache/embeddings.json` 缓存命中、纯语义命中排序、recall/autoRecall 复用、缓存不参与校验与备份、HTTP 500 回退词法、关闭后不发起网络请求。**尚未接入真实嵌入服务验证**维度/质量/延迟。
 - 智能进化使用 DSH 的 `ctx.llm.stream({ provider, model, system, messages, maxTokens, temperature, signal })` 与 `ctx.agentDefaultModel.currentSelection()`；测试用模拟流验证了调用路由、解析与回退，真实模型调用需在启用后观察。
