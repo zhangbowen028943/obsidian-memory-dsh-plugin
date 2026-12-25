@@ -1,17 +1,19 @@
-# Ignore local editor/system files
-.DS_Store
-Thumbs.db
-*.tmp
-*.tmp-*
-*.bak
-*.bak-*
+# Logs
 *.log
-.idea/
-.vscode/
 
-# Never include real Obsidian vault data or credentials
+# Local environment and secrets
 .env
 .env.*
 *.pem
 *.key
 credentials.json
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tmp
+*.tmp-*
+*.bak
+*.bak-*
