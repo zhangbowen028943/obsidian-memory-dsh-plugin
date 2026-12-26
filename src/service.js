@@ -2320,7 +2320,7 @@ export function createService({ ctx, config }) {
       }
     },
 
-    /** Whole-storage backup: every managed Markdown file plus settings. */
+    /** Whole-storage backup: every managed Markdown file plus settings (secrets stripped). */
     async exportAll() {
       const files = []
       for (const file of await vault.listMarkdown('', 20000)) {
@@ -2328,8 +2328,21 @@ export function createService({ ctx, config }) {
         files.push({ path: file, content: await vault.readText(file) })
       }
       let settings = null
+      let redactedSecrets = 0
       try {
-        settings = JSON.parse(await vault.readText('settings.json'))
+        const raw = JSON.parse(await vault.readText('settings.json'))
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+          settings = { ...raw }
+          // Backups are frequently copied, shared or uploaded. Never let a
+          // credential leave the machine inside a backup file: keep the key
+          // only in the local settings.json and blank it in the bundle.
+          for (const key of ['embeddingApiKey']) {
+            if (asText(settings[key]) !== '') {
+              redactedSecrets += 1
+              settings[key] = ''
+            }
+          }
+        }
       } catch {
         settings = null
       }
@@ -2340,11 +2353,15 @@ export function createService({ ctx, config }) {
         storageDir,
         files,
         settings,
+        redactedSecrets,
       }
       await log('export', {
-        detail: { zh: `全库备份 ${files.length} 个文件`, en: `Full backup: ${files.length} files` },
+        detail: {
+          zh: `全库备份 ${files.length} 个文件${redactedSecrets > 0 ? '（已移除密钥）' : ''}`,
+          en: `Full backup: ${files.length} files${redactedSecrets > 0 ? ' (secrets removed)' : ''}`,
+        },
       })
-      return { bundle, filename: `dsh-memory-backup-${nowIso().slice(0, 10)}.json` }
+      return { bundle, filename: `dsh-memory-backup-${nowIso().slice(0, 10)}.json`, redactedSecrets }
     },
 
     async importAll(params) {
@@ -2387,6 +2404,16 @@ export function createService({ ctx, config }) {
       let settingsRestored = false
       if (bundle.settings && typeof bundle.settings === 'object' && !Array.isArray(bundle.settings)) {
         const merged = normalizeSettings(bundle.settings)
+        // Export strips API keys from backups, so a blank key in the bundle must
+        // not wipe the key already stored locally on this machine.
+        if (asText(merged.embeddingApiKey) === '') {
+          try {
+            const { settings: current } = await settingsNow()
+            if (asText(current.embeddingApiKey) !== '') merged.embeddingApiKey = current.embeddingApiKey
+          } catch {
+            // Keep the blank key if the local settings cannot be read.
+          }
+        }
         await vault.writeText('settings.json', `${JSON.stringify(merged, null, 2)}\n`)
         settingsRestored = true
       }
