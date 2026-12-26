@@ -102,14 +102,6 @@ window.__ModuleLoader__.load({
         tabEvolution: '自动进化',
         refresh: '刷新',
         loading: '加载中…',
-        notConfigured: '尚未配置 Obsidian 库路径',
-        notConfiguredHint: '在下面的“库路径”里选择 vault 根目录后保存即可开始使用。',
-        vaultMissing: 'vault 根目录不存在',
-        vaultMissingHint: '配置里的路径找不到目录。请重新选择，或先在 Obsidian 里创建该库。',
-        needsInit: '存储目录尚未初始化',
-        needsInitHint: 'vault 存在，但插件自己的存储目录还没建出来。点“初始化目录结构”即可。',
-        layoutError: '存储目录无法访问',
-        layoutErrorHint: '可能是权限或磁盘问题。详细信息见下方状态栏，修正后再试。',
         newProfile: '新建画像',
         newProject: '新建项目',
         save: '保存',
@@ -142,6 +134,8 @@ window.__ModuleLoader__.load({
         noMatch: '没有匹配的记录（可放宽筛选、勾选「包含已归档/过期」或清空筛选）',
         confirmDelete: '删除会把文件移入 .trash 目录。确认继续？',
         confirmExpire: '标记过期后该记录不再出现在默认列表和召回里。确认继续？',
+        confirmStatusChange: '确认更改这条记录的状态？',
+        confirmRenameTag: '确认重命名标签？',
         bodyNotLoaded: '正文尚未读取完成，已阻止保存以免覆盖原内容。请刷新后重试。',
         bodyPreview: '正文预览',
         characters: '字符数',
@@ -150,7 +144,6 @@ window.__ModuleLoader__.load({
         injected: '已注入到当前活跃会话',
         noAgent: '当前没有活跃会话可注入。先在对话里发一条消息再回来。',
         archived: '已归档',
-        expired: '已过期',
         active: '使用中',
         current: '当前',
         switchProject: '设为当前项目',
@@ -166,13 +159,9 @@ window.__ModuleLoader__.load({
         browseFolders: '浏览文件夹',
         browseEmpty: '没有可浏览的文件夹',
         useFolder: '使用此目录',
-        browseFolders: '浏览文件夹',
-        browseEmpty: '没有可浏览的文件夹',
-        useFolder: '使用此目录',
         saveConfig: '保存路径配置',
         initDir: '初始化目录结构',
         loadFailed: '加载失败',
-        importHint: '粘贴导出的 JSON 内容：',
         noProject: '还没有项目',
         noProjectHint: '在“项目管理”里新建一个项目；知识库与记忆库都归属于项目。画像与检索不依赖项目。',
         logsEmpty: '还没有操作记录',
@@ -182,7 +171,6 @@ window.__ModuleLoader__.load({
         auto: '自动判断',
         all: '全部（分库列出）',
         preview: '预览召回结果',
-        previewHint: '先预览，再决定是否注入上下文。',
         selectHint: '从左侧选择一条记录开始编辑，或点上方“新增”。',
         recallHint: '输入问题后点“预览召回结果”。三个库分节返回，不会混合。',
         settingsTitle: '触发与召回策略',
@@ -190,13 +178,10 @@ window.__ModuleLoader__.load({
         validateResult: '扫描完成',
         settingsSaved: '设置已保存',
         configSaved: '路径配置已保存，插件会重启以重建状态',
-        imported: '导入完成',
         includeArchived: '包含已归档/过期',
         injectedText: '将注入的完整文本（只读）',
         damaged: '损坏',
-        readOnly: '只读',
         selectAll: '全部库',
-        tagOverview: '标签概览（点击填入检索词）',
         evolutionPolicy: '自动记忆与进化',
         evolutionNote:
           '自动记忆：每轮对话结束后写入项目记忆库，相似主题自动合并并累加出现次数。自动进化：从你明确说出的偏好句提取画像；重复出现或被召回的记忆会生成知识提案，只有你在下方采纳后才会进入知识库并参与召回。',
@@ -229,12 +214,9 @@ window.__ModuleLoader__.load({
         noAutoProfile: '暂无自动画像。',
         recentEvolution: '最近的自动记忆与进化',
         evolutionEmpty: '还没有自动记忆记录。',
-        pickUnavailable: '当前环境没有目录选择器，请手动输入绝对路径',
         profileNote: '画像全局唯一，切换项目/工作区不会清空；进入任意项目或新会话时，画像会先注入系统提示。手动更新画像需要你确认；开启「自动提取偏好到画像」或「模型自动总结全部工作区画像」后，模型会把你明确说出的偏好与跨工作区总结出的稳定特征加入画像，可在「自动进化」页查看或在本页审阅、归档、删除。',
         storageNote: '固定结构：<vault>/<存储目录>/user-profile/、projects/{项目ID}/knowledge/、projects/{项目ID}/record/。插件只在该目录内读写，越界路径会被拒绝。',
         recallResultFor: '本次结果对应的问题',
-        view: '查看',
-        openRecord: '编辑记录',
         newKnowledge: '新增知识',
         newMemory: '新增记忆',
         sidebarLabel: 'Obsidian 记忆库',
@@ -253,7 +235,6 @@ window.__ModuleLoader__.load({
         synthesizedBadge: '模型总结',
         layoutLabel: '布局',
         liveAgents: '活跃会话',
-        copyJsonPrompt: '复制以下 JSON：',
         importFailed: '导入失败',
         exportFailed: '导出失败：当前环境无法创建下载文件',
         tagScopeAll: '标签管理作用于全部项目',
@@ -263,6 +244,9 @@ window.__ModuleLoader__.load({
         problemMissingField: '缺少字段',
         problemBadDate: '不是可解析的时间',
         problemUnterminated: 'frontmatter 未闭合',
+        problemSyntax: 'frontmatter 语法错误',
+        problemLine: '第',
+        problemReadError: '读取失败',
         err_NOT_CONFIGURED: '尚未配置 Obsidian 库路径。请先在配置页选择 vault 根目录。',
         err_VAULT_MISSING: '配置的 vault 根目录不存在或不是目录。',
         err_INVALID_VAULT: 'vault 根目录必须是绝对路径。',
@@ -300,7 +284,6 @@ window.__ModuleLoader__.load({
         facetOutput: '输出形式偏好',
         facetPreference: '自动识别的偏好',
         tabManage: '管理',
-        filtersTitle: '筛选条件',
         searchHint: '可只填筛选条件浏览；多个标签需全部命中。结果默认展示详细摘要与命中正文。',
         resultDetailLength: '结果正文展示字数',
         resultDetailLengthHint: '检索结果会展示摘要与命中正文片段；调大可一次看更多内容，调小可让列表更紧凑。',
@@ -310,7 +293,6 @@ window.__ModuleLoader__.load({
         scopeAllProjects: '检索全部项目',
         includeCandidates: '包含待确认提案',
         clearFilters: '清空筛选',
-        manageTitle: '数据管理',
         dashboardTitle: '统计概览',
         dashboardNote: '活跃记录计入统计；待确认知识提案单列。',
         statProjects: '项目',
@@ -325,7 +307,6 @@ window.__ModuleLoader__.load({
         backupNote: '导出全部受管 Markdown 文件（不含 .trash）和设置；密钥类字段（如 embeddingApiKey）会被清空，不会写入备份文件。导入只覆盖同路径文件，不会删除备份中不存在的现有文件；本地已保存的密钥不会被清空覆盖。',
         exportAll: '导出全库',
         importAll: '导入全库',
-        chooseBackupFile: '选择备份文件',
         restoreConfirm: '确认导入备份？同路径文件会被覆盖：',
         restoreDone: '全库已恢复',
         backupExported: '全库备份已生成',
@@ -369,6 +350,10 @@ window.__ModuleLoader__.load({
         embeddingBaseUrlPlaceholder: '例如 https://api.openai.com/v1 或 http://127.0.0.1:11434/v1',
         embeddingModel: '嵌入模型',
         embeddingApiKey: 'API Key（可选）',
+        embeddingApiKeyNote: '密钥明文保存在本机 settings.json，不会进入备份；留空时自动读取环境变量 DSH_OBSIDIAN_MEMORY_EMBEDDING_API_KEY。',
+        clearApiKey: '清除本地密钥',
+        clearApiKeyConfirm: '清除本机保存的 embeddingApiKey？清除后检索将改用环境变量 DSH_OBSIDIAN_MEMORY_EMBEDDING_API_KEY（若已设置）。',
+        apiKeyCleared: '本地密钥已清除',
         embeddingWeight: '向量权重（0–1）',
         embeddingTimeout: '嵌入请求超时（毫秒）',
         embeddingUsed: '本次检索使用了向量相似度',
@@ -381,7 +366,6 @@ window.__ModuleLoader__.load({
         embeddingWarmFailed: '嵌入缓存更新失败',
         embeddingDisabled: '向量检索未启用',
         embeddingNotConfiguredShort: '请先填写嵌入接口 Base URL 与模型并保存',
-        embeddingInvalidWeight: '向量权重需在 0–1 之间',
       },
       en: {
         title: 'Obsidian memory libraries',
@@ -394,14 +378,6 @@ window.__ModuleLoader__.load({
         tabEvolution: 'Evolution',
         refresh: 'Refresh',
         loading: 'Loading…',
-        notConfigured: 'No Obsidian vault configured yet',
-        notConfiguredHint: 'Choose your vault root under Vault root below and save to begin.',
-        vaultMissing: 'The vault root does not exist',
-        vaultMissingHint: 'The configured path is not a directory. Choose another one, or create the vault first.',
-        needsInit: 'The storage directory is not initialized',
-        needsInitHint: 'The vault exists, but this plugin\'s own directory is missing. Press Initialize layout.',
-        layoutError: 'The storage directory is not accessible',
-        layoutErrorHint: 'A permission or disk problem. See the status block below and retry.',
         newProfile: 'New profile entry',
         newProject: 'New project',
         save: 'Save',
@@ -434,6 +410,8 @@ window.__ModuleLoader__.load({
         noMatch: 'No matching records (try relaxing the filters, enabling "Include archived/expired", or clearing filters)',
         confirmDelete: 'Deleting moves the file into .trash. Continue?',
         confirmExpire: 'An expired record leaves the default lists and recall. Continue?',
+        confirmStatusChange: 'Change the status of this record?',
+        confirmRenameTag: 'Rename this tag?',
         bodyNotLoaded: 'The stored body has not been read back yet, so saving is blocked to avoid overwriting it. Refresh and retry.',
         bodyPreview: 'Body preview',
         characters: 'Characters',
@@ -442,7 +420,6 @@ window.__ModuleLoader__.load({
         injected: 'Injected into the active session',
         noAgent: 'No active session to inject into. Send one message in the conversation first.',
         archived: 'Archived',
-        expired: 'Expired',
         active: 'Active',
         current: 'Current',
         switchProject: 'Make current',
@@ -461,7 +438,6 @@ window.__ModuleLoader__.load({
         saveConfig: 'Save paths',
         initDir: 'Initialize layout',
         loadFailed: 'Failed to load',
-        importHint: 'Paste an exported JSON document:',
         noProject: 'No project yet',
         noProjectHint: 'Create one under Projects; knowledge and memory belong to a project. Profile and search do not.',
         logsEmpty: 'No operation records yet',
@@ -471,7 +447,6 @@ window.__ModuleLoader__.load({
         auto: 'Auto',
         all: 'All (separate sections)',
         preview: 'Preview recall',
-        previewHint: 'Preview first, then decide whether to inject.',
         selectHint: 'Pick a record on the left to edit it, or use the add button above.',
         recallHint: 'Ask a question, then press Preview recall. The libraries come back in separate sections.',
         settingsTitle: 'Recall and write policy',
@@ -479,13 +454,10 @@ window.__ModuleLoader__.load({
         validateResult: 'Scan complete',
         settingsSaved: 'Settings saved',
         configSaved: 'Path configuration saved; the plugin restarts to rebuild its state',
-        imported: 'Import finished',
         includeArchived: 'Include archived/expired',
         injectedText: 'Full text that will be injected (read only)',
         damaged: 'damaged',
-        readOnly: 'read only',
         selectAll: 'All libraries',
-        tagOverview: 'Tags (click to search)',
         evolutionPolicy: 'Automatic memory and evolution',
         evolutionNote:
           'Auto memory records each finished turn in the project memory library and merges similar topics, counting recurrences. Auto evolution extracts explicit preference sentences into the profile; recurring or often-recalled memories become knowledge proposals that only enter the knowledge library and recall after you accept them below.',
@@ -518,12 +490,9 @@ window.__ModuleLoader__.load({
         noAutoProfile: 'No automatic profile entries yet.',
         recentEvolution: 'Recent automatic captures and evolution',
         evolutionEmpty: 'No automatic captures yet.',
-        pickUnavailable: 'No directory picker in this environment; type an absolute path',
         profileNote: 'The profile is global and survives project/workspace switches; it is injected first when entering any project or new session. Manual profile edits need your confirmation; with Extract preferences into the profile or Model-synthesized profile across all workspaces enabled, the model adds explicit preferences you state and stable traits synthesized across workspaces. Review, archive, or delete entries here or under Evolution.',
         storageNote: 'Fixed layout: <vault>/<storage>/user-profile/, projects/{id}/knowledge/, projects/{id}/record/. The plugin reads and writes only inside that directory; escaping paths are rejected.',
         recallResultFor: 'Result for',
-        view: 'View',
-        openRecord: 'Edit record',
         newKnowledge: 'New knowledge',
         newMemory: 'New memory',
         sidebarLabel: 'Obsidian memory',
@@ -542,7 +511,6 @@ window.__ModuleLoader__.load({
         synthesizedBadge: 'Synthesized',
         layoutLabel: 'Layout',
         liveAgents: 'Live sessions',
-        copyJsonPrompt: 'Copy this JSON:',
         importFailed: 'Import failed',
         exportFailed: 'Export failed: this environment cannot create a download',
         tagScopeAll: 'Manage tags across all projects',
@@ -552,6 +520,9 @@ window.__ModuleLoader__.load({
         problemMissingField: 'Missing field',
         problemBadDate: 'Not a parseable time',
         problemUnterminated: 'Unterminated frontmatter',
+        problemSyntax: 'Frontmatter syntax error',
+        problemLine: 'line',
+        problemReadError: 'Read failed',
         err_NOT_CONFIGURED: 'No Obsidian vault is configured. Choose the vault root in Settings first.',
         err_VAULT_MISSING: 'The configured vault root does not exist or is not a directory.',
         err_INVALID_VAULT: 'The vault root must be an absolute path.',
@@ -589,7 +560,6 @@ window.__ModuleLoader__.load({
         facetOutput: 'Output format',
         facetPreference: 'Auto-detected preference',
         tabManage: 'Manage',
-        filtersTitle: 'Filters',
         searchHint: 'Filters alone are enough to browse; every selected tag must match. Results show detailed summaries and matching body text by default.',
         resultDetailLength: 'Result body characters',
         resultDetailLengthHint: 'Search results show a summary plus matching body text; raise this to see more at once, or lower it for a denser list.',
@@ -599,7 +569,6 @@ window.__ModuleLoader__.load({
         scopeAllProjects: 'Search all projects',
         includeCandidates: 'Include pending proposals',
         clearFilters: 'Clear filters',
-        manageTitle: 'Data management',
         dashboardTitle: 'Overview',
         dashboardNote: 'Counts cover active records; pending knowledge proposals are listed separately.',
         statProjects: 'Projects',
@@ -614,7 +583,6 @@ window.__ModuleLoader__.load({
         backupNote: 'Exports every managed Markdown file (without .trash) and the settings; secret fields such as embeddingApiKey are blanked and never written into the backup. Restoring overwrites same-path files only; existing files absent from the backup are kept, and a locally saved key is never wiped.',
         exportAll: 'Export all',
         importAll: 'Import backup',
-        chooseBackupFile: 'Choose backup file',
         restoreConfirm: 'Restore this backup? Same-path files will be overwritten:',
         restoreDone: 'Library restored',
         backupExported: 'Backup ready',
@@ -658,6 +626,10 @@ window.__ModuleLoader__.load({
         embeddingBaseUrlPlaceholder: 'e.g. https://api.openai.com/v1 or http://127.0.0.1:11434/v1',
         embeddingModel: 'Embedding model',
         embeddingApiKey: 'API key (optional)',
+        embeddingApiKeyNote: 'The key is stored in plain text in the local settings.json and never enters backups. When left blank, the environment variable DSH_OBSIDIAN_MEMORY_EMBEDDING_API_KEY is used instead.',
+        clearApiKey: 'Clear local key',
+        clearApiKeyConfirm: 'Clear the locally saved embeddingApiKey? Retrieval will then use DSH_OBSIDIAN_MEMORY_EMBEDDING_API_KEY (if set).',
+        apiKeyCleared: 'Local key cleared',
         embeddingWeight: 'Vector weight (0–1)',
         embeddingTimeout: 'Embedding timeout (ms)',
         embeddingUsed: 'Vector similarity contributed to this search',
@@ -670,18 +642,23 @@ window.__ModuleLoader__.load({
         embeddingWarmFailed: 'Embedding cache update failed',
         embeddingDisabled: 'Vector retrieval is not enabled',
         embeddingNotConfiguredShort: 'Fill in the embedding base URL and model and save first',
-        embeddingInvalidWeight: 'Vector weight must be between 0 and 1',
       },
     }
 
     const LOCALE_NAMESPACE = 'obsidianMemory'
 
-    /** The running DSH locale id (`zh`, `en`, `ja`, …) or '' when unavailable. */
+    /**
+     * The running DSH locale id from the documented LocaleSnapshot (`active`),
+     * or '' when the locale service is unavailable. The service contract is
+     * `getLocale()` plus `getSnapshot()`/`subscribe` — there is no other id.
+     */
     function activeLocaleId(ctx) {
       try {
         const locale = ctx.get('locale')
-        const snapshot = locale && typeof locale.getLocale === 'function' ? locale.getLocale() : null
-        return String(snapshot?.active ?? snapshot?.id ?? snapshot?.locale ?? '')
+        let snapshot = null
+        if (locale && typeof locale.getLocale === 'function') snapshot = locale.getLocale()
+        if (!snapshot && locale && typeof locale.getSnapshot === 'function') snapshot = locale.getSnapshot()
+        return String(snapshot?.active ?? '')
       } catch {
         return ''
       }
@@ -726,17 +703,29 @@ window.__ModuleLoader__.load({
       return status || ''
     }
 
-    /** Host validation problems are generated in Chinese; translate the known shapes. */
+    /** Host validation problems use structured codes; render them in the active language. */
     function localizeProblems(problems, t) {
-      return (problems || []).map((problem) => {
-        const text = String(problem)
-        if (text === '缺少 frontmatter') return t.problemMissingFrontmatter
-        if (text.startsWith('frontmatter 未闭合')) return t.problemUnterminated
-        const missing = /^缺少字段 (.+)$/.exec(text)
+      return (problems || []).map((item) => {
+        const code = typeof item === 'string' ? '' : item?.code || ''
+        const field = typeof item === 'string' ? '' : item?.field || ''
+        const message = typeof item === 'string' ? item : item?.message || ''
+        if (code === 'NO_FRONTMATTER') return t.problemMissingFrontmatter
+        if (code === 'UNCLOSED_FRONTMATTER') return t.problemUnterminated
+        if (code === 'MISSING_FIELD') return `${t.problemMissingField} ${field}`
+        if (code === 'BAD_DATE') return `${field} ${t.problemBadDate}`
+        if (code === 'FRONTMATTER_SYNTAX' || code === 'FRONTMATTER_INDENTATION') {
+          const line = typeof item === 'string' ? '' : item?.line || ''
+          return `${t.problemSyntax}${line ? ` (${t.problemLine} ${line})` : ''}`
+        }
+        if (code === 'READ_ERROR') return `${t.problemReadError}: ${message}`
+        // Legacy string fallback for older callers or custom diagnostics.
+        if (message === '缺少 frontmatter') return t.problemMissingFrontmatter
+        if (message.startsWith('frontmatter 未闭合')) return t.problemUnterminated
+        const missing = /^缺少字段 (.+)$/.exec(message)
         if (missing) return `${t.problemMissingField} ${missing[1]}`
-        const badDate = /^(.+) 不是可解析的时间$/.exec(text)
+        const badDate = /^(.+) 不是可解析的时间$/.exec(message)
         if (badDate) return `${badDate[1]} ${t.problemBadDate}`
-        return text
+        return message || String(item)
       })
     }
 
@@ -1205,6 +1194,13 @@ window.__ModuleLoader__.load({
 
     function RecordEditor({ library, record, facets, onSaved, onDeleted, onCancel }) {
       const { api, t, askConfirm } = useApp()
+      const [writeConfirm, setWriteConfirm] = useState(true)
+      useEffect(() => {
+        void api
+          .call('status')
+          .then((data) => setWriteConfirm(data?.settings?.writeConfirm !== false))
+          .catch(() => {})
+      }, [api])
       const [form, setForm] = useState(() => ({
         path: record?.path || '',
         title: record?.title || '',
@@ -1278,6 +1274,11 @@ window.__ModuleLoader__.load({
             return
           }
           const payload = buildPayload()
+          if (!writeConfirm) {
+            const saved = await api.call('saveRecord', { library, record: payload, confirm: true })
+            onSaved && onSaved(saved.record)
+            return
+          }
           const preview = await api.call('saveRecord', { library, record: payload, confirm: false })
           if (!preview.needsConfirmation) {
             onSaved && onSaved(preview.record)
@@ -1309,11 +1310,22 @@ window.__ModuleLoader__.load({
 
       const changeStatus = async (next) => {
         if (!form.path) return
-        if (next === 'expired' && !(await askConfirm(t.confirmExpire))) return
+        if (writeConfirm && next === 'expired' && !(await askConfirm(t.confirmExpire))) return
         setBusy(true)
         setError('')
         try {
-          await api.call('setRecordStatus', { path: form.path, status: next })
+          const preview = await api.call('setRecordStatus', {
+            path: form.path,
+            status: next,
+            confirm: !writeConfirm,
+          })
+          if (preview.needsConfirmation) {
+            if (!(await askConfirm(t.confirmStatusChange))) {
+              setBusy(false)
+              return
+            }
+            await api.call('setRecordStatus', { path: form.path, status: next, confirm: true })
+          }
           setStatus(next)
           onSaved && onSaved()
         } catch (statusError) {
@@ -1325,11 +1337,11 @@ window.__ModuleLoader__.load({
 
       const remove = async () => {
         if (!form.path) return
-        if (!(await askConfirm(`${t.confirmDelete}\n${form.path}`))) return
+        if (writeConfirm && !(await askConfirm(`${t.confirmDelete}\n${form.path}`))) return
         setBusy(true)
         setError('')
         try {
-          const preview = await api.call('deleteRecord', { path: form.path, confirm: false })
+          const preview = await api.call('deleteRecord', { path: form.path, confirm: !writeConfirm })
           if (preview.needsConfirmation) {
             await api.call('deleteRecord', { path: form.path, confirm: true })
           }
@@ -1587,6 +1599,15 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // The Host decides whether a confirmation is required from settings.writeConfirm.
+      // Pass confirm=true only when the switch is off; otherwise the preview flow above
+      // handles the confirmation with the user.
+      const actWrite = async (method, projectId, extra) => {
+        const { settings } = (await api.call('status').catch(() => ({}))) || {}
+        const confirm = settings?.writeConfirm === false
+        return act(method, projectId, { ...(extra || {}), confirm })
+      }
+
       return h(
         'div',
         null,
@@ -1663,7 +1684,7 @@ window.__ModuleLoader__.load({
                     },
                     project.status === 'active' ? t.archive : t.restore,
                   ),
-                  h(Button, { kind: 'danger', disabled: busy, onClick: () => act('deleteProject', project.id) }, t.remove),
+                  h(Button, { kind: 'danger', disabled: busy, onClick: () => actWrite('deleteProject', project.id) }, t.remove),
                 ),
               ),
             ),
@@ -2276,7 +2297,7 @@ window.__ModuleLoader__.load({
     /* ------------------------------------------------------------------ */
 
     function SettingsTab({ status, onChanged }) {
-      const { api, t, ctx } = useApp()
+      const { api, t, ctx, notify, askConfirm } = useApp()
       const [form, setForm] = useState({
         vaultRoot: status?.vaultRoot || '',
         storageDir: status?.storageDir || 'dsh-memory',
@@ -2583,6 +2604,22 @@ window.__ModuleLoader__.load({
                 value: settings.embeddingApiKey || '',
                 onChange: (value) => patchSettings({ embeddingApiKey: value }),
               }),
+            ),
+            h(Note, null, t.embeddingApiKeyNote),
+            h(
+              Button,
+              {
+                kind: 'ghost',
+                disabled: busy || !(settings.embeddingApiKey || ''),
+                onClick: async () => {
+                  if (!(await askConfirm(t.clearApiKeyConfirm))) return
+                  patchSettings({ embeddingApiKey: '' })
+                  await api.call('updateSettings', { embeddingApiKey: '' })
+                  if (typeof notify === 'function') notify(t.apiKeyCleared, 'ok')
+                  onChanged && onChanged()
+                },
+              },
+              t.clearApiKey,
             ),
             h(
               Field,
@@ -2927,6 +2964,13 @@ window.__ModuleLoader__.load({
 
     function ManageTab({ onChanged, externalRevision }) {
       const { api, t, notify, askConfirm, askPrompt } = useApp()
+      const [writeConfirm, setWriteConfirm] = useState(true)
+      useEffect(() => {
+        void api
+          .call('status')
+          .then((data) => setWriteConfirm(data?.settings?.writeConfirm !== false))
+          .catch(() => {})
+      }, [api])
       const [tagScopeAll, setTagScopeAll] = useState(false)
       const [dashboardState, reloadDashboard] = useAsync(() => api.call('dashboard'), [externalRevision])
       const [tagsState, reloadTags] = useAsync(
@@ -2969,15 +3013,15 @@ window.__ModuleLoader__.load({
         try {
           const text = await file.text()
           const bundle = JSON.parse(text)
-          const preview = await api.call('importAll', { bundle, confirm: false })
+          const preview = await api.call('importAll', { bundle, confirm: !writeConfirm })
           if (preview.needsConfirmation) {
             const extra = preview.preview.hasSettings ? ' · settings' : ''
             const confirmed = await askConfirm(
               `${t.restoreConfirm}\n${preview.preview.files} files · ${preview.preview.projects} projects${extra}`,
             )
             if (!confirmed) return
+            await api.call('importAll', { bundle, confirm: true })
           }
-          await api.call('importAll', { bundle, confirm: true })
           if (typeof notify === 'function') notify(t.restoreDone, 'ok')
           refreshAll()
         } catch (importError) {
@@ -2993,12 +3037,20 @@ window.__ModuleLoader__.load({
         setBusy(true)
         setError('')
         try {
-          await api.call('renameTag', {
+          const params = {
             library: item.library,
             from: item.tag,
             to: next.trim(),
             scope: tagScopeAll ? 'all' : 'current',
-          })
+          }
+          const preview = await api.call('renameTag', { ...params, confirm: !writeConfirm })
+          if (preview.needsConfirmation) {
+            if (!(await askConfirm(`${t.confirmRenameTag}\n#${item.tag} → #${next.trim()}`))) {
+              setBusy(false)
+              return
+            }
+            await api.call('renameTag', { ...params, confirm: true })
+          }
           if (typeof notify === 'function') notify(t.tagRenamed, 'ok')
           refreshAll()
         } catch (renameError) {
@@ -3009,15 +3061,15 @@ window.__ModuleLoader__.load({
       }
 
       const removeTag = async (item) => {
-        if (!(await askConfirm(`${t.removeTagConfirm}\n#${item.tag}`))) return
+        if (writeConfirm && !(await askConfirm(`${t.removeTagConfirm}\n#${item.tag}`))) return
         setBusy(true)
         setError('')
         try {
-          await api.call('removeTag', {
-            library: item.library,
-            tag: item.tag,
-            scope: tagScopeAll ? 'all' : 'current',
-          })
+          const params = { library: item.library, tag: item.tag, scope: tagScopeAll ? 'all' : 'current' }
+          const preview = await api.call('removeTag', { ...params, confirm: !writeConfirm })
+          if (preview.needsConfirmation) {
+            await api.call('removeTag', { ...params, confirm: true })
+          }
           if (typeof notify === 'function') notify(t.tagRemoved, 'ok')
           refreshAll()
         } catch (removeError) {

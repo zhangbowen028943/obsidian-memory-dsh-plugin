@@ -93,13 +93,21 @@ export function parseFrontmatter(lines) {
       continue
     }
     if (/^\s/.test(line)) {
-      errors.push(`line ${index + 2}: unexpected indentation`)
+      errors.push({
+        code: 'FRONTMATTER_INDENTATION',
+        line: index + 2,
+        message: `line ${index + 2}: unexpected indentation`,
+      })
       index += 1
       continue
     }
     const match = /^([A-Za-z0-9_.-]+)\s*:\s*(.*)$/.exec(line)
     if (!match) {
-      errors.push(`line ${index + 2}: expected "key: value"`)
+      errors.push({
+        code: 'FRONTMATTER_SYNTAX',
+        line: index + 2,
+        message: `line ${index + 2}: expected "key: value"`,
+      })
       index += 1
       continue
     }
@@ -154,7 +162,12 @@ export function parseDocument(text) {
     }
   }
   if (end === -1) {
-    return { data: {}, body: normalized, hasFrontmatter: false, errors: ['frontmatter 未闭合：缺少结束的 ---'] }
+    return {
+      data: {},
+      body: normalized,
+      hasFrontmatter: false,
+      errors: [{ code: 'UNCLOSED_FRONTMATTER', message: 'frontmatter 未闭合：缺少结束的 ---' }],
+    }
   }
   const { data, errors } = parseFrontmatter(lines.slice(1, end))
   const body = lines

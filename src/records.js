@@ -42,28 +42,40 @@ export function normalizeRecord(path, parsed, fallbackType) {
   }
 }
 
+function problem(code, message, extra) {
+  return { code, message, ...(extra || {}) }
+}
+
 function collectProblems(data, parsed) {
   const problems = []
-  if (!parsed.hasFrontmatter) problems.push('缺少 frontmatter')
-  for (const error of parsed.errors ?? []) problems.push(error)
-  for (const field of REQUIRED_FIELDS) {
-    const value = data[field]
-    // `tags` and `keywords` may legitimately be empty lists; only a missing key
-    // is a problem there.
-    if (field === 'tags' || field === 'keywords') {
-      if (value === undefined || value === null) problems.push(`缺少字段 ${field}`)
-      continue
+  if (parsed.errors?.length) {
+    for (const error of parsed.errors) {
+      problems.push(typeof error === 'string' ? problem('FRONTMATTER_SYNTAX', error) : error)
     }
-    const missing =
-      value === undefined ||
-      value === null ||
-      (typeof value === 'string' && value.trim() === '') ||
-      (Array.isArray(value) && value.length === 0)
-    if (missing) problems.push(`缺少字段 ${field}`)
-  }
-  for (const field of ['created', 'updated']) {
-    const value = asText(data[field])
-    if (value !== '' && Number.isNaN(Date.parse(value))) problems.push(`${field} 不是可解析的时间`)
+  } else if (!parsed.hasFrontmatter) {
+    problems.push(problem('NO_FRONTMATTER', '缺少 frontmatter'))
+  } else {
+    for (const field of REQUIRED_FIELDS) {
+      const value = data[field]
+      // `tags` and `keywords` may legitimately be empty lists; only a missing key
+      // is a problem there.
+      if (field === 'tags' || field === 'keywords') {
+        if (value === undefined || value === null) problems.push(problem('MISSING_FIELD', `缺少字段 ${field}`, { field }))
+        continue
+      }
+      const missing =
+        value === undefined ||
+        value === null ||
+        (typeof value === 'string' && value.trim() === '') ||
+        (Array.isArray(value) && value.length === 0)
+      if (missing) problems.push(problem('MISSING_FIELD', `缺少字段 ${field}`, { field }))
+    }
+    for (const field of ['created', 'updated']) {
+      const value = asText(data[field])
+      if (value !== '' && Number.isNaN(Date.parse(value))) {
+        problems.push(problem('BAD_DATE', `${field} 不是可解析的时间`, { field }))
+      }
+    }
   }
   return problems
 }
@@ -234,12 +246,12 @@ export async function validateVault(vault) {
     try {
       raw = await vault.readText(file)
     } catch (error) {
-      damaged.push({ path: file, problems: [`读取失败：${error.message}`] })
+      damaged.push({ path: file, problems: [problem('READ_ERROR', `读取失败：${error.message}`)] })
       continue
     }
     const parsed = parseDocument(raw)
-    if (!parsed.hasFrontmatter) {
-      damaged.push({ path: file, problems: ['缺少 frontmatter'] })
+    if (!parsed.hasFrontmatter && parsed.errors?.length === 0) {
+      damaged.push({ path: file, problems: [problem('NO_FRONTMATTER', '缺少 frontmatter')] })
       continue
     }
     const problems = collectProblems(parsed.data, parsed)
