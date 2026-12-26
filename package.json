@@ -1,8 +1,8 @@
 {
   "name": "@local/obsidian-memory",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "private": true,
-  "description": "Three-library local memory over an Obsidian vault (user profile, project knowledge, project memory) with automatic capture (reconstructed from the session log across reloads), model-assisted smart evolution with an offline fallback, automatic per-turn recall injection into the system prompt, model-synthesized user profile across all workspaces (injected first on every visit), optional vector retrieval through an OpenAI-compatible embeddings endpoint, filtered/global search with detailed results, tag management, backup/restore, external-edit watching, an Obsidian index page, a statistics dashboard, and generated data/logs/prompts that follow the interface language. The panel uses the host design tokens and the host directory picker, and never blanks a stored body when editing metadata.",
+  "description": "Three-library local memory over an Obsidian vault (user profile, project knowledge, project memory) with automatic capture (reconstructed from the session log across reloads), model-assisted smart evolution with an offline fallback, automatic per-turn recall injection into the system prompt, model-synthesized user profile across all workspaces (injected first on every visit), optional vector retrieval through an OpenAI-compatible embeddings endpoint, filtered/global search with detailed results, tag management, secret-free backup/restore, external-edit watching, an Obsidian index page, a statistics dashboard, and generated data/logs/prompts that follow the interface language. The panel uses the host design tokens and the host directory picker, and never blanks a stored body when editing metadata.",
   "license": "MIT",
   "repository": {
     "type": "git",

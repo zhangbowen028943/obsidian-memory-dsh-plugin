@@ -1766,6 +1766,21 @@ async function checkEmbeddings() {
       backup.bundle.files.every((file) => !file.path.startsWith('.cache/')),
       backup.bundle.files.map((file) => file.path),
     )
+    check(
+      'backup strips the embedding API key',
+      backup.redactedSecrets === 1 &&
+        backup.bundle.settings &&
+        backup.bundle.settings.embeddingApiKey === '' &&
+        !JSON.stringify(backup.bundle).includes('secret'),
+      { redacted: backup.redactedSecrets, key: backup.bundle.settings?.embeddingApiKey },
+    )
+    await service.call('importAll', { bundle: backup.bundle, confirm: true })
+    const afterRestore = (await service.call('status')).status.settings
+    check(
+      'restore keeps the locally stored API key',
+      afterRestore.embeddingApiKey === 'secret' && afterRestore.embeddingModel === 'embed-v1',
+      { key: afterRestore.embeddingApiKey, model: afterRestore.embeddingModel },
+    )
 
     failFetch = true
     const fallback = await service.call('search', {
