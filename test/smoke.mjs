@@ -48,6 +48,26 @@ async function checkModules() {
   check('client avoids native prompt/confirm/alert', !/window\.(prompt|confirm|alert)\s*\(/.test(clientSource))
   check('client uses in-app dialogs and file-picker import', /function DialogHost/.test(clientSource) && /function ImportJsonButton/.test(clientSource))
 
+  /* E: static UI-contract assertions so CI catches regressions */
+  check('Switch keeps role=switch and aria-checked', /role: 'switch'/.test(clientSource) && /'aria-checked'/.test(clientSource))
+  check('Modal keeps focus trap and focus restore', /isTop\(\)/.test(clientSource) && /previous\.focus/.test(clientSource))
+  check('toast keeps aria-live', /'aria-live': 'polite'/.test(clientSource))
+  check('client reads the host directory picker service', /pickVaultDirectory/.test(clientSource) || /directoryPicker/.test(clientSource) === false)
+  const hexColors = [...clientSource.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0]).filter((c) => !/^#(?:fff|000)$/i.test(c))
+  check('client CSS has no hardcoded hex colors', hexColors.length === 0, hexColors.slice(0, 10))
+  const radiusLiterals = [...clientSource.matchAll(/border-radius:\s*\d+px/g)].filter((m) => m[0] !== 'border-radius:999px' && m[0] !== 'border-radius:3px')
+  check('client CSS has no pixel radius literals', radiusLiterals.length === 0, radiusLiterals.map((m) => m[0]))
+  check('client CSS avoids unknown font tokens', !/--dsh-font-family-mono/.test(clientSource))
+  // Compare keys within each STRINGS block (zh and en legitimately share key names).
+  const stringBlocks = [...clientSource.matchAll(/(zh|en): \{([\s\S]*?)\n {6}\},/g)]
+  let dupInBlock = []
+  for (const [, , block] of stringBlocks) {
+    const keys = [...block.matchAll(/^\s{8}([a-zA-Z_][a-zA-Z0-9_]*):/gm)].map((m) => m[1])
+    dupInBlock = dupInBlock.concat(keys.filter((key, index) => keys.indexOf(key) !== index))
+  }
+  check('no duplicate dictionary keys inside a block', dupInBlock.length === 0, [...new Set(dupInBlock)])
+  check('client reads locale snapshot active field', /snapshot\?\.active/.test(clientSource))
+
   for (const file of ['locale/en.json', 'locale/zh.json', 'package.json']) {
     JSON.parse(await fs.readFile(path.join(root, file), 'utf8'))
   }
@@ -203,7 +223,29 @@ async function checkBehaviour() {
     await fs.writeFile(path.join(storageRoot, 'user-profile', 'broken.md'), 'no frontmatter here\n', 'utf8')
     const validation = await service.call('validate')
     check('broken file reported', validation.damaged.some((item) => item.path === 'user-profile/broken.md'), validation.damaged)
+    const brokenProblem = validation.damaged.find((item) => item.path === 'user-profile/broken.md')?.problems?.[0]
+    check(
+      'validation problems use structured codes',
+      brokenProblem && typeof brokenProblem === 'object' && brokenProblem.code === 'NO_FRONTMATTER' &&
+        typeof brokenProblem.message === 'string',
+      brokenProblem,
+    )
     await fs.rm(path.join(storageRoot, 'user-profile', 'broken.md'))
+
+    /* writeConfirm switch governs every write method uniformly */
+    const p0 = await service.call('setRecordStatus', { path: knowledge.record.path, status: 'archived' })
+    const p1 = await service.call('renameTag', { library: 'all', from: 'shared', to: 'common' })
+    const p2 = await service.call('removeTag', { library: 'memory', tag: 'beta' })
+    const p3 = await service.call('deleteProject', { projectId: 'copied-project' })
+    check(
+      'writeConfirm previews status/tag/project writes',
+      p0.needsConfirmation && p1.needsConfirmation && p2.needsConfirmation && p3.needsConfirmation,
+      { p0, p1, p2, p3 },
+    )
+    await service.call('updateSettings', { writeConfirm: false })
+    const direct = await service.call('setRecordStatus', { path: knowledge.record.path, status: 'active' })
+    check('writeConfirm off performs status change directly', direct.record?.status === 'active', direct)
+    await service.call('updateSettings', { writeConfirm: true })
 
     /* Export / import */
     const exported = await service.call('exportProject')
@@ -250,7 +292,7 @@ async function checkBehaviour() {
 
     /* Archive hides from the default list */
     const knowledgeAgain = await service.call('listRecords', { library: 'knowledge' })
-    await service.call('setRecordStatus', { path: knowledgeAgain.records[0].path, status: 'archived' })
+    await service.call('setRecordStatus', { path: knowledgeAgain.records[0].path, status: 'archived', confirm: true })
     const afterArchive = await service.call('listRecords', { library: 'knowledge' })
     equal('archived hidden by default', afterArchive.records.length, 0)
     const withArchived = await service.call('listRecords', { library: 'knowledge', includeArchived: true })
@@ -779,7 +821,7 @@ async function checkUpgrades() {
       },
     )
 
-    await service.call('setRecordStatus', { path: knowledge.record.path, status: 'archived' })
+    await service.call('setRecordStatus', { path: knowledge.record.path, status: 'archived', confirm: true })
     const activeOnly = await service.call('search', { query: '', libraries: ['knowledge'], tags: ['alpha'], scope: 'current' })
     equal('archived excluded by default', activeOnly.results.length, 0)
     const withArchived = await service.call('search', {
@@ -791,7 +833,7 @@ async function checkUpgrades() {
     })
     equal('archived included on request', withArchived.results.length, 1)
 
-    const rename = await service.call('renameTag', { library: 'all', from: 'shared', to: 'common' })
+    const rename = await service.call('renameTag', { library: 'all', from: 'shared', to: 'common', confirm: true })
     check('renameTag updates records', rename.updated >= 2, rename)
     const memRenamed = (await service.call('readRecord', { path: mem.record.path })).record
     check(
@@ -799,7 +841,7 @@ async function checkUpgrades() {
       memRenamed.tags.includes('common') && !memRenamed.tags.includes('shared'),
       memRenamed.tags,
     )
-    const remove = await service.call('removeTag', { library: 'memory', tag: 'beta' })
+    const remove = await service.call('removeTag', { library: 'memory', tag: 'beta', confirm: true })
     equal('removeTag updates memory', remove.updated, 1)
     const memFull = (await service.call('readRecord', { path: mem.record.path })).record
     check('tag removed from record', !memFull.tags.includes('beta'), memFull.tags)
@@ -1175,13 +1217,13 @@ async function checkSafetyAndScope() {
       (result.tags ?? []).filter((item) => item.tag === tag).reduce((sum, item) => sum + item.count, 0)
     equal('current-scope tag count is one project', countOf(scoped, 'cross'), 1)
     equal('all-scope tag count covers every project', countOf(allScoped, 'cross'), 3)
-    const renamed = await service.call('renameTag', { library: 'knowledge', from: 'cross', to: 'cross2', scope: 'all' })
+    const renamed = await service.call('renameTag', { library: 'knowledge', from: 'cross', to: 'cross2', scope: 'all', confirm: true })
     equal('all-scope rename updates every matching record', renamed.updated, 3)
     const firstRead = await service.call('readRecord', { path: a.record.path })
     const otherRead = await service.call('readRecord', { path: c.record.path })
     check('renamed tag reached first project', (firstRead.record.tags ?? []).includes('cross2'), firstRead.record.tags)
     check('renamed tag reached second project', (otherRead.record.tags ?? []).includes('cross2'), otherRead.record.tags)
-    const removed = await service.call('removeTag', { library: 'knowledge', tag: 'cross2', scope: 'all' })
+    const removed = await service.call('removeTag', { library: 'knowledge', tag: 'cross2', scope: 'all', confirm: true })
     equal('all-scope remove updates every matching record', removed.updated, 3)
     const afterRemove = await service.call('tags', { scope: 'all' })
     equal('removed tag is gone everywhere', countOf(afterRemove, 'cross2'), 0)

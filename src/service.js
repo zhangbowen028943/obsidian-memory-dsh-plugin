@@ -1380,7 +1380,7 @@ export function createService({ ctx, config }) {
     async deleteProject(params) {
       const projectId = asText(params?.projectId)
       const { settings } = await settingsNow()
-      if (params?.confirm !== true) {
+      if (settings.writeConfirm && params?.confirm !== true) {
         const lang = uiLanguage(settings)
         return {
           needsConfirmation: true,
@@ -1531,6 +1531,10 @@ export function createService({ ctx, config }) {
     async setRecordStatus(params) {
       const path = asText(params?.path)
       const status = asText(params?.status)
+      const { settings } = await settingsNow()
+      if (settings.writeConfirm && params?.confirm !== true) {
+        return { needsConfirmation: true, preview: { action: 'set-record-status', path, status } }
+      }
       let record
       if (path.startsWith('user-profile/')) record = await setProfileRecordStatus(vault, path, status)
       else if (/^projects\/[^/]+\/knowledge\//.test(path)) record = await setKnowledgeStatus(vault, path, status)
@@ -2366,6 +2370,21 @@ export function createService({ ctx, config }) {
 
     async importAll(params) {
       const bundle = params?.bundle
+      const { settings } = await settingsNow()
+      if (settings.writeConfirm && params?.confirm !== true) {
+        const files = Array.isArray(bundle?.files)
+          ? bundle.files.filter((file) => file && typeof file.path === 'string' && typeof file.content === 'string')
+          : []
+        const projectIds = new Set()
+        for (const file of files) {
+          const match = /^projects\/([^/]+)\//.exec(file.path)
+          if (match) projectIds.add(match[1])
+        }
+        return {
+          needsConfirmation: true,
+          preview: { files: files.length, projects: projectIds.size, hasSettings: Boolean(bundle?.settings) },
+        }
+      }
       if (!bundle || bundle.format !== 'dsh-obsidian-memory/backup' || !Array.isArray(bundle.files)) {
         throw new VaultError('INVALID_IMPORT', '不是本插件导出的全库备份')
       }
@@ -2383,16 +2402,6 @@ export function createService({ ctx, config }) {
       for (const file of files) {
         const match = /^projects\/([^/]+)\//.exec(file.path)
         if (match) projectIds.add(match[1])
-      }
-      if (params?.confirm !== true) {
-        return {
-          needsConfirmation: true,
-          preview: {
-            files: files.length,
-            projects: projectIds.size,
-            hasSettings: Boolean(bundle.settings),
-          },
-        }
       }
       await vault.ensureLayout()
       let restored = 0
@@ -2438,6 +2447,9 @@ export function createService({ ctx, config }) {
         throw new VaultError('UNKNOWN_LIBRARY', `未知的库：${library}`)
       }
       const { settings } = await settingsNow()
+      if (settings.writeConfirm && params?.confirm !== true) {
+        return { needsConfirmation: true, preview: { action: 'rename-tag', from: fromTag, to: toTag, library } }
+      }
       const projects = await resolveTagProjects(params, settings)
       const targets = []
       if (library === 'all' || library === 'profile') {
@@ -2506,6 +2518,9 @@ export function createService({ ctx, config }) {
         throw new VaultError('UNKNOWN_LIBRARY', `未知的库：${library}`)
       }
       const { settings } = await settingsNow()
+      if (settings.writeConfirm && params?.confirm !== true) {
+        return { needsConfirmation: true, preview: { action: 'remove-tag', tag, library } }
+      }
       const projects = await resolveTagProjects(params, settings)
       const targets = []
       if (library === 'all' || library === 'profile') {
