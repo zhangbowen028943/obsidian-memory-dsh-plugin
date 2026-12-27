@@ -49,6 +49,11 @@ async function checkModules() {
   check('client uses in-app dialogs and file-picker import', /function DialogHost/.test(clientSource) && /function ImportJsonButton/.test(clientSource))
 
   /* E: static UI-contract assertions so CI catches regressions */
+  // Guard against temporal-dead-zone crashes in Panel (a blank screen at runtime).
+  const panelStart = clientSource.indexOf('function Panel(')
+  const statusDecl = clientSource.indexOf('const status = state.data?.status', panelStart)
+  const appDecl = clientSource.indexOf('const app = useMemo(', panelStart)
+  check('Panel declares status before app uses it', statusDecl > 0 && appDecl > statusDecl, { statusDecl, appDecl })
   check('Switch keeps role=switch and aria-checked', /role: 'switch'/.test(clientSource) && /'aria-checked'/.test(clientSource))
   check('Modal keeps focus trap and focus restore', /isTop\(\)/.test(clientSource) && /previous\.focus/.test(clientSource))
   check('toast keeps aria-live', /'aria-live': 'polite'/.test(clientSource))

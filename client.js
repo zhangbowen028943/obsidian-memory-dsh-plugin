@@ -3423,12 +3423,12 @@ window.__ModuleLoader__.load({
         setTimeout(() => setToast(null), 4000)
       }, [])
 
+      const status = state.data?.status
       const app = useMemo(
         () => ({ api, t, lang, ctx, notify, askConfirm, askPrompt, writeConfirm: status?.settings?.writeConfirm !== false }),
         [api, t, lang, ctx, notify, askConfirm, askPrompt, status?.settings?.writeConfirm],
       )
 
-      const status = state.data?.status
       const projects = state.data?.projects ?? []
       const activeProject = state.data?.active ?? null
       const facets = state.data?.facets ?? []
