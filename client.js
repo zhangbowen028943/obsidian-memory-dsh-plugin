@@ -102,6 +102,14 @@ window.__ModuleLoader__.load({
         tabEvolution: '自动进化',
         refresh: '刷新',
         loading: '加载中…',
+        notConfigured: '尚未配置 Obsidian 库路径',
+        notConfiguredHint: '在下面的“库路径”里选择 vault 根目录后保存即可开始使用。',
+        vaultMissing: 'vault 根目录不存在',
+        vaultMissingHint: '配置里的路径找不到目录。请重新选择，或先在 Obsidian 里创建该库。',
+        needsInit: '存储目录尚未初始化',
+        needsInitHint: 'vault 存在，但插件自己的存储目录还没建出来。点“初始化目录结构”即可。',
+        layoutError: '存储目录无法访问',
+        layoutErrorHint: '可能是权限或磁盘问题。详细信息见下方状态栏，修正后再试。',
         newProfile: '新建画像',
         newProject: '新建项目',
         save: '保存',
@@ -454,6 +462,14 @@ window.__ModuleLoader__.load({
         validateResult: 'Scan complete',
         settingsSaved: 'Settings saved',
         configSaved: 'Path configuration saved; the plugin restarts to rebuild its state',
+        notConfigured: 'Obsidian vault path not configured yet',
+        notConfiguredHint: 'Choose the vault root below and save to get started.',
+        vaultMissing: 'Vault root does not exist',
+        vaultMissingHint: 'The configured path cannot be found. Choose it again, or create the vault in Obsidian first.',
+        needsInit: 'Storage directory not initialized',
+        needsInitHint: 'The vault exists, but the plugin storage directory has not been created. Click "Initialize directory structure".',
+        layoutError: 'Storage directory is inaccessible',
+        layoutErrorHint: 'This may be a permissions or disk issue. See the status details below and retry after fixing it.',
         includeArchived: 'Include archived/expired',
         injectedText: 'Full text that will be injected (read only)',
         damaged: 'damaged',
@@ -1193,14 +1209,7 @@ window.__ModuleLoader__.load({
     /* ------------------------------------------------------------------ */
 
     function RecordEditor({ library, record, facets, onSaved, onDeleted, onCancel }) {
-      const { api, t, askConfirm } = useApp()
-      const [writeConfirm, setWriteConfirm] = useState(true)
-      useEffect(() => {
-        void api
-          .call('status')
-          .then((data) => setWriteConfirm(data?.settings?.writeConfirm !== false))
-          .catch(() => {})
-      }, [api])
+      const { api, t, askConfirm, writeConfirm } = useApp()
       const [form, setForm] = useState(() => ({
         path: record?.path || '',
         title: record?.title || '',
@@ -1554,7 +1563,7 @@ window.__ModuleLoader__.load({
     /* ------------------------------------------------------------------ */
 
     function ProjectsTab({ projects, activeProject, onChanged }) {
-      const { api, t, askConfirm } = useApp()
+      const { api, t, askConfirm, writeConfirm } = useApp()
       const [title, setTitle] = useState('')
       const [description, setDescription] = useState('')
       const [busy, setBusy] = useState(false)
@@ -1599,14 +1608,10 @@ window.__ModuleLoader__.load({
         }
       }
 
-      // The Host decides whether a confirmation is required from settings.writeConfirm.
-      // Pass confirm=true only when the switch is off; otherwise the preview flow above
-      // handles the confirmation with the user.
-      const actWrite = async (method, projectId, extra) => {
-        const { settings } = (await api.call('status').catch(() => ({}))) || {}
-        const confirm = settings?.writeConfirm === false
-        return act(method, projectId, { ...(extra || {}), confirm })
-      }
+      // The Host decides whether a confirmation is required from settings.writeConfirm;
+      // share the panel's live setting instead of fetching status on every click.
+      const actWrite = async (method, projectId, extra) =>
+        act(method, projectId, { ...(extra || {}), confirm: !writeConfirm })
 
       return h(
         'div',
@@ -2963,14 +2968,7 @@ window.__ModuleLoader__.load({
     }
 
     function ManageTab({ onChanged, externalRevision }) {
-      const { api, t, notify, askConfirm, askPrompt } = useApp()
-      const [writeConfirm, setWriteConfirm] = useState(true)
-      useEffect(() => {
-        void api
-          .call('status')
-          .then((data) => setWriteConfirm(data?.settings?.writeConfirm !== false))
-          .catch(() => {})
-      }, [api])
+      const { api, t, notify, askConfirm, askPrompt, writeConfirm } = useApp()
       const [tagScopeAll, setTagScopeAll] = useState(false)
       const [dashboardState, reloadDashboard] = useAsync(() => api.call('dashboard'), [externalRevision])
       const [tagsState, reloadTags] = useAsync(
@@ -3426,8 +3424,8 @@ window.__ModuleLoader__.load({
       }, [])
 
       const app = useMemo(
-        () => ({ api, t, lang, ctx, notify, askConfirm, askPrompt }),
-        [api, t, lang, ctx, notify, askConfirm, askPrompt],
+        () => ({ api, t, lang, ctx, notify, askConfirm, askPrompt, writeConfirm: status?.settings?.writeConfirm !== false }),
+        [api, t, lang, ctx, notify, askConfirm, askPrompt, status?.settings?.writeConfirm],
       )
 
       const status = state.data?.status
