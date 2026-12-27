@@ -633,8 +633,15 @@ async function checkClientLocale() {
     'every dictionary entry is a non-empty string',
     Object.keys(zh).every((key) => typeof zh[key] === 'string' && zh[key].trim() !== '' && typeof en[key] === 'string' && en[key].trim() !== ''),
   )
-  const requiredKeys = ['tabEvolution', 'err_PATH_ESCAPE', 'facetPreference', 'sidebarLabel', 'confirmDelete']
-  check('dictionary covers UI, facets, and errors', requiredKeys.every((key) => key in zh && key in en))
+  const requiredKeys = [
+    'tabEvolution', 'err_PATH_ESCAPE', 'facetPreference', 'sidebarLabel', 'confirmDelete',
+    'notConfigured', 'notConfiguredHint', 'vaultMissing', 'vaultMissingHint',
+    'needsInit', 'needsInitHint', 'layoutError', 'layoutErrorHint',
+  ]
+  check('dictionary covers UI, facets, layout states, and errors', requiredKeys.every((key) => key in zh && key in en))
+  // LAYOUT_COPY references dictionary keys dynamically; every key must resolve.
+  const layoutKeys = ['notConfigured', 'notConfiguredHint', 'vaultMissing', 'vaultMissingHint', 'needsInit', 'needsInitHint', 'layoutError', 'layoutErrorHint']
+  check('degraded layout copy resolves in both locales', layoutKeys.every((key) => zh[key] && en[key] && !zh[key].startsWith('err_')))
   equal('client registers sidebar and main slots', slotRegistrations.length, 2)
   const sidebar = slotRegistrations.find((entry) => entry.options.id === 'obsidian-memory')
   check(
