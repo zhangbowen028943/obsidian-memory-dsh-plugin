@@ -572,7 +572,10 @@ async function checkClientLocale() {
   const fakeReact = {
     createElement: () => null,
     createContext: () => ({ Provider: () => null }),
-    useState: () => [null, () => {}],
+    useState: (initial) => [
+      typeof initial === 'function' ? initial() : initial,
+      () => {},
+    ],
     useEffect: () => {},
     useCallback: (fn) => fn,
     useMemo: (fn) => fn(),
@@ -590,6 +593,19 @@ async function checkClientLocale() {
   )
   let captured = null
   const slotRegistrations = []
+  const fakeFetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      ok: true,
+      data: {
+        status: { configured: true, layout: 'ready', settings: { writeConfirm: true }, storageRoot: '' },
+        projects: [],
+        active: null,
+        facets: [],
+      },
+    }),
+  })
   const fakeLocale = {
     register(ns, localeOrDicts, dict) {
       if (typeof localeOrDicts === 'string') {
@@ -630,6 +646,40 @@ async function checkClientLocale() {
     },
   }
   plugin.apply(ctx)
+  // Actually execute the Panel render body with a minimal hook runner. A TDZ
+  // or undefined-reference crash here would otherwise produce a blank screen.
+  const hookState = []
+  let hookIndex = 0
+  const renderHooks = {
+    useState(initial) {
+      const at = hookIndex++
+      if (!(at in hookState)) hookState[at] = typeof initial === 'function' ? initial() : initial
+      return [hookState[at], (next) => { hookState[at] = typeof next === 'function' ? next(hookState[at]) : next }]
+    },
+    useEffect: () => {},
+    useCallback: (fn) => fn,
+    useMemo: (fn) => fn(),
+    useRef: (value) => ({ current: value }),
+    useContext: () => null,
+  }
+  const hookedReact = {
+    ...fakeReact,
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    ...renderHooks,
+  }
+  const renderPlugin = definition.factory((name) => (name === 'react' ? hookedReact : undefined))
+  const renderCtx = { ...ctx, slots: { ...ctx.slots, inject: () => {}, register: () => () => {} } }
+  const { Panel } = renderPlugin.apply(renderCtx)
+  let tree
+  try {
+    tree = Panel({ ctx: renderCtx, translate: fakeLocale.bind() })
+  } catch (error) {
+    console.log('DEBUG Panel error:', error.stack)
+    throw error
+  }
+  check('Panel renders without throwing (no TDZ or undefined reference)', Boolean(tree) && tree.type !== undefined)
+  const capturedDialog = slotRegistrations.find((entry) => entry.options.key === 'obsidian-memory')
+  check('client registers the main panel slot', Boolean(capturedDialog))
   check('client registers a locale namespace', Boolean(captured) && captured.ns === 'obsidianMemory', captured?.ns)
   const zh = captured?.dicts?.zh ?? {}
   const en = captured?.dicts?.en ?? {}

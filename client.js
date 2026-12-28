@@ -15,6 +15,12 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'obsidian-memory'
     const API_PATH = '/obsidian-memory/api'
+    const PanelSymbol = Symbol.for('dsh.obsidianMemory.Panel')
+
+    function renderPanel(ctx, translate) {
+      return h(Panel, { ctx, translate })
+    }
+    renderPanel[PanelSymbol] = Panel
 
     /* ------------------------------------------------------------------ */
     /* API client                                                          */
@@ -3619,8 +3625,9 @@ window.__ModuleLoader__.load({
           ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 40, label }, SidebarIcon),
         )
         ctx.slots.inject('main', () =>
-          ctx.slots.register({ name: 'main', key: PANEL_ID }, () => h(Panel, { ctx, translate })),
+          ctx.slots.register({ name: 'main', key: PANEL_ID }, () => renderPanel(ctx, translate)),
         )
+        return { panel: renderPanel, Panel }
       },
     }
   },
