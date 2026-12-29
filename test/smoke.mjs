@@ -697,6 +697,10 @@ async function checkClientLocale() {
   // LAYOUT_COPY references dictionary keys dynamically; every key must resolve.
   const layoutKeys = ['notConfigured', 'notConfiguredHint', 'vaultMissing', 'vaultMissingHint', 'needsInit', 'needsInitHint', 'layoutError', 'layoutErrorHint']
   check('degraded layout copy resolves in both locales', layoutKeys.every((key) => zh[key] && en[key] && !zh[key].startsWith('err_')))
+  // Every static t.<key> used in client.js must exist in both dictionaries.
+  const staticKeys = [...new Set([...source.matchAll(/\bt\.([a-zA-Z_][a-zA-Z0-9_]*)\b/g)].map((m) => m[1]))]
+  const missingKeys = staticKeys.filter((key) => !(key in zh) || !(key in en))
+  check('every static t.* key exists in zh and en', missingKeys.length === 0, missingKeys)
   equal('client registers sidebar and main slots', slotRegistrations.length, 2)
   const sidebar = slotRegistrations.find((entry) => entry.options.id === 'obsidian-memory')
   check(
