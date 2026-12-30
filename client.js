@@ -21,6 +21,7 @@ window.__ModuleLoader__.load({
       return h(Panel, { ctx, translate })
     }
     renderPanel[PanelSymbol] = Panel
+    renderPanel[PanelSymbol] = Panel
 
     /* ------------------------------------------------------------------ */
     /* API client                                                          */
@@ -3626,10 +3627,13 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('sidebar.panellist', () =>
           ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 40, label }, SidebarIcon),
         )
+        const panelSlot = () => renderPanel(ctx, translate)
+        panelSlot[PanelSymbol] = Panel
         ctx.slots.inject('main', () =>
-          ctx.slots.register({ name: 'main', key: PANEL_ID }, () => renderPanel(ctx, translate)),
+          ctx.slots.register({ name: 'main', key: PANEL_ID }, panelSlot),
         )
-        return { panel: renderPanel, Panel }
+        // Cordis accepts only void / a disposer function / an effect as an
+        // effect result; never return a plain object from apply().
       },
     }
   },

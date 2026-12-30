@@ -645,7 +645,12 @@ async function checkClientLocale() {
       },
     },
   }
-  plugin.apply(ctx)
+  const applyResult = plugin.apply(ctx)
+  check(
+    'client apply() returns void (Cordis effect contract)',
+    applyResult === undefined || typeof applyResult === 'function' || applyResult === null,
+    applyResult,
+  )
   // Actually execute the Panel render body with a minimal hook runner. A TDZ
   // or undefined-reference crash here would otherwise produce a blank screen.
   const hookState = []
@@ -668,8 +673,18 @@ async function checkClientLocale() {
     ...renderHooks,
   }
   const renderPlugin = definition.factory((name) => (name === 'react' ? hookedReact : undefined))
-  const renderCtx = { ...ctx, slots: { ...ctx.slots, inject: () => {}, register: () => () => {} } }
-  const { Panel } = renderPlugin.apply(renderCtx)
+  const renderCtx = { ...ctx, slots: { ...ctx.slots, inject: (_key, callback) => callback(), register: () => () => {} } }
+  const renderRegistrations = []
+  renderCtx.slots.register = (options, component) => {
+    renderRegistrations.push({ options, component })
+    return () => {}
+  }
+  const renderResult = renderPlugin.apply(renderCtx)
+  check('render apply() returns void (Cordis effect contract)', renderResult === undefined, renderResult)
+  const mainSlot = renderRegistrations.find((entry) => entry.options.key === 'obsidian-memory')
+  const component = mainSlot?.component
+  const Panel = component?.[Symbol.for('dsh.obsidianMemory.Panel')]
+  check('main panel slot exposes Panel for render testing', typeof Panel === 'function')
   let tree
   try {
     tree = Panel({ ctx: renderCtx, translate: fakeLocale.bind() })
