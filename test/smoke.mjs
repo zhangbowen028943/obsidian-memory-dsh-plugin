@@ -77,8 +77,10 @@ async function checkModules() {
   check('client CSS has keyboard focus-visible ring', /:focus-visible\{outline:2px solid var\(--dsw-alias-state-business-primary\)/.test(clientSource))
   check('client CSS uses host hover tokens', clientSource.includes('--dsw-alias-card-fill-hover') && clientSource.includes('--dsw-alias-border-l3'))
   check('client CSS honors reduced motion', /@media \(prefers-reduced-motion:reduce\)/.test(clientSource))
-  check('client header shows version badge', /om-badge[^>]*>[^<]*v1\.7\.10/.test(clientSource))
-  check('client uses modern pill tab bar', /\.om-tab\{[^}]*border-radius:999px/.test(clientSource))
+  check('client header shows version badge', /'v1\.7\.11'/.test(clientSource))
+  check('client uses GitHub-style underline tab bar', /\.om-tab\{[^}]*border-bottom:2px solid transparent/.test(clientSource))
+  check('client uses two-column GitHub page layout', /\.om-page\{display:grid;grid-template-columns:minmax\(0,1fr\) 268px/.test(clientSource))
+  check('client shows breadcrumb and about aside', clientSource.includes('om-crumb') && clientSource.includes('om-aside-section'))
   check('client groups editor actions separately', clientSource.includes('om-actions-primary') && clientSource.includes('om-actions-danger'))
 
   for (const file of ['locale/en.json', 'locale/zh.json', 'package.json']) {
