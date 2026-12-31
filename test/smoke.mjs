@@ -72,6 +72,12 @@ async function checkModules() {
   }
   check('no duplicate dictionary keys inside a block', dupInBlock.length === 0, [...new Set(dupInBlock)])
   check('client reads locale snapshot active field', /snapshot\?\.active/.test(clientSource))
+  // UI polish contracts (v1.7.9): responsive columns, focus-visible, hover tokens, reduced motion.
+  check('client CSS uses responsive flex columns', /\.om-columns\{[^}]*flex-wrap:wrap/.test(clientSource))
+  check('client CSS has keyboard focus-visible ring', /:focus-visible\{outline:2px solid var\(--dsw-alias-brand-primary\)/.test(clientSource))
+  check('client CSS uses host hover tokens', clientSource.includes('--dsw-alias-card-fill-hover') && clientSource.includes('--dsw-alias-border-l3'))
+  check('client CSS honors reduced motion', /@media \(prefers-reduced-motion:reduce\)/.test(clientSource))
+  check('client header shows version badge', /om-badge[^>]*>[^<]*v1\.7\.9/.test(clientSource))
 
   for (const file of ['locale/en.json', 'locale/zh.json', 'package.json']) {
     JSON.parse(await fs.readFile(path.join(root, file), 'utf8'))
